@@ -3,35 +3,35 @@
 /*
   Design tokens
   ---------------------------------------------------------------
-  A warm paper canvas, one electric indigo accent, and a coral
-  counterpoint. Three typefaces: Sora for display, Inter for prose,
-  JetBrains Mono for code and micro-labels.
+  A warm, slightly deepened canvas. Indigo is the only accent and
+  coral is the single counterpoint. Sora for display, Inter for
+  prose, JetBrains Mono for code and micro-labels.
 
-  Deliberately avoided: hover effects that move an element under the
-  pointer. Feedback changes colour, border and depth only, so a click
+  Motion is deliberate: one entrance, one marquee, a slow float on the
+  background fields, and scroll reveals. Nothing moves under the
+  pointer — feedback changes colour, border and depth only, so a click
   always lands where it was aimed.
 */
 @theme {
-  --color-canvas: #fbf9f5;
+  --color-canvas: #f7f4ee;
   --color-surface: #ffffff;
-  --color-surface-2: #f5f1ea;
+  --color-surface-2: #efebe2;
+  --color-surface-3: #e6e0d3;
 
-  --color-ink: #17140f;
-  --color-muted: #4d463d;
-  --color-faint: #7c7468;
+  --color-ink: #14110c;
+  --color-muted: #4a443a;
+  --color-faint: #7b7266;
 
-  --color-line: #eae3d8;
-  --color-line-strong: #d8cfc0;
+  --color-line: #e3dbcd;
+  --color-line-strong: #cdc1ad;
 
-  /* Warm sand — used for quiet panels and small labels. */
-  --color-warm: #f7ecdd;
+  --color-warm: #f2e8d8;
 
-  /* The accent, and the one thing allowed to contradict it. */
   --color-accent: #4f46e5;
-  --color-accent-ink: #4338ca;
-  --color-accent-soft: #edeafd;
+  --color-accent-ink: #3f37c9;
+  --color-accent-soft: #e9e6fd;
   --color-coral: #ff6b5a;
-  --color-coral-soft: #ffeae5;
+  --color-coral-soft: #ffe8e2;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-sora), var(--font-inter), ui-sans-serif,
@@ -39,25 +39,26 @@
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo,
     monospace;
 
-  --shadow-soft: 0 1px 2px rgba(23, 20, 15, 0.04),
-    0 10px 30px -18px rgba(23, 20, 15, 0.25);
-  --shadow-lift: 0 2px 8px rgba(23, 20, 15, 0.05),
-    0 30px 60px -30px rgba(23, 20, 15, 0.3);
-  --shadow-elevation-1: 0 1px 2px rgba(23, 20, 15, 0.06),
-    0 2px 8px -2px rgba(23, 20, 15, 0.12);
-  --shadow-elevation-2: 0 2px 4px rgba(23, 20, 15, 0.06),
-    0 12px 26px -8px rgba(23, 20, 15, 0.16);
-  --shadow-accent: 0 14px 34px -14px rgba(79, 70, 229, 0.6);
+  --shadow-soft: 0 1px 2px rgba(20, 17, 12, 0.04),
+    0 12px 32px -20px rgba(20, 17, 12, 0.3);
+  --shadow-lift: 0 2px 8px rgba(20, 17, 12, 0.05),
+    0 36px 70px -34px rgba(20, 17, 12, 0.36);
+  --shadow-chip: 0 1px 2px rgba(20, 17, 12, 0.07),
+    0 3px 10px -3px rgba(20, 17, 12, 0.14);
+  --shadow-pop: 0 2px 6px rgba(20, 17, 12, 0.06),
+    0 16px 34px -12px rgba(20, 17, 12, 0.2);
+  --shadow-accent: 0 16px 38px -16px rgba(79, 70, 229, 0.62);
 
-  --animate-rise: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-float: float 11s ease-in-out infinite;
-  --animate-marquee: marquee 38s linear infinite;
+  --animate-rise: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-float: float 13s ease-in-out infinite;
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-sheen: sheen 7s ease-in-out infinite;
 }
 
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
@@ -71,7 +72,7 @@
     transform: translate3d(0, 0, 0) scale(1);
   }
   50% {
-    transform: translate3d(0, -18px, 0) scale(1.04);
+    transform: translate3d(0, -22px, 0) scale(1.05);
   }
 }
 
@@ -81,6 +82,16 @@
   }
   to {
     transform: translateX(-50%);
+  }
+}
+
+@keyframes sheen {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
   }
 }
 
@@ -117,8 +128,14 @@
   }
 
   h1,
-  h2 {
+  h2,
+  h3 {
     letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 }
 
@@ -127,34 +144,40 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Display type that carries the accent through the whole phrase. */
+  /* Display type carrying the accent through the phrase. */
   .text-gradient {
     background-image: linear-gradient(
       100deg,
       var(--color-accent) 0%,
-      #6d5cf0 45%,
+      #7b6bf2 42%,
       var(--color-coral) 100%
     );
+    background-size: 200% 100%;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+    animation: var(--animate-sheen);
   }
 
-  /* Blur belongs to the floating navigation layer only. */
-  .glass {
-    background-color: rgba(251, 249, 245, 0.72);
-    backdrop-filter: blur(18px) saturate(180%);
-    -webkit-backdrop-filter: blur(18px) saturate(180%);
-  }
-
-  .bg-grid {
+  /* Fine architectural grid, used behind content rather than as content. */
+  .bg-grid-fine {
     background-image: linear-gradient(
         to right,
-        rgba(23, 20, 15, 0.05) 1px,
+        rgba(20, 17, 12, 0.055) 1px,
         transparent 1px
       ),
-      linear-gradient(to bottom, rgba(23, 20, 15, 0.05) 1px, transparent 1px);
-    background-size: 64px 64px;
+      linear-gradient(to bottom, rgba(20, 17, 12, 0.055) 1px, transparent 1px);
+    background-size: 58px 58px;
+  }
+
+  .bg-grid-dark {
+    background-image: linear-gradient(
+        to right,
+        rgba(255, 255, 255, 0.07) 1px,
+        transparent 1px
+      ),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+    background-size: 58px 58px;
   }
 
   .bg-dots-dark {
@@ -165,32 +188,50 @@
     background-size: 20px 20px;
   }
 
-  /* Softens the ends of the scrolling technology marquee. */
+  /* Soft colour fields instead of flat empty space. */
+  .bg-mesh {
+    background-image: radial-gradient(
+        44rem 30rem at 8% -8%,
+        rgba(79, 70, 229, 0.22),
+        transparent 62%
+      ),
+      radial-gradient(
+        38rem 26rem at 98% 4%,
+        rgba(255, 107, 90, 0.2),
+        transparent 60%
+      ),
+      radial-gradient(
+        30rem 22rem at 62% 96%,
+        rgba(242, 232, 216, 0.9),
+        transparent 70%
+      );
+  }
+
   .marquee-mask {
     mask-image: linear-gradient(
       to right,
       transparent,
-      #000 10%,
-      #000 90%,
+      #000 8%,
+      #000 92%,
       transparent
     );
     -webkit-mask-image: linear-gradient(
       to right,
       transparent,
-      #000 10%,
-      #000 90%,
+      #000 8%,
+      #000 92%,
       transparent
     );
   }
 
   /*
-    Quiet card feedback: depth, border and background only. The element
-    never changes geometry, so a click cannot land outside a target that
-    moved out from under the pointer.
+    Card feedback: depth, border and background only. The element never
+    changes geometry, so a click cannot land outside a target that moved
+    out from under the pointer.
   */
   .card-quiet {
     transition:
-      box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
       border-color 0.3s ease,
       background-color 0.3s ease;
   }

@@ -5,7 +5,7 @@ export default function NotFound() {
   return (
     <div className="relative flex min-h-[70vh] items-center justify-center overflow-hidden px-4 py-20">
       <div
-        className="pointer-events-none absolute inset-0 bg-grid opacity-60 [mask-image:radial-gradient(ellipse_at_center,#000,transparent_72%)]"
+        className="bg-grid-fine pointer-events-none absolute inset-0 opacity-70 [mask-image:radial-gradient(ellipse_at_center,#000,transparent_72%)]"
         aria-hidden="true"
       />
       <div

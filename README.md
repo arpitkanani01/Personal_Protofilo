@@ -2,12 +2,13 @@
 
 A multi-page software engineering portfolio built with **Next.js 15 (App Router)**, **TypeScript**, and **Tailwind CSS v4**.
 
-Designed around a warm paper canvas with a single electric-indigo accent and a coral counterpoint: Sora for display type, Inter for prose, JetBrains Mono for code and micro-labels, soft rounded surfaces, a gradient headline, and flat-black project covers carrying the project name in white.
+Designed around a warm paper canvas with a single electric-indigo accent and a coral counterpoint: Sora for display type, Inter for prose, JetBrains Mono for code and micro-labels, layered surfaces over a fine architectural grid and colour field, a reading-progress hairline, scroll reveals, a gradient headline, and flat-black project covers carrying the project name in white.
 
-Two rules keep it pleasant to use:
+Three rules keep it pleasant to use:
 
 - **Nothing moves out from under the pointer.** Hover states change colour, border and depth — never geometry — so a click always lands where it was aimed.
-- **No animation library.** The motion is CSS: one hero entrance, a slow float on the background gradients, and the technology marquee. All of it collapses under `prefers-reduced-motion`.
+- **No blur and no blend modes.** Nothing is composited over your content: no `backdrop-filter` glass, and the custom pointer is drawn in its own two-tone ink and white rather than a difference blend that used to repaint whatever sat underneath it.
+- **No animation library.** The motion is CSS plus two small observers: one hero entrance, a slow float on the background fields, the technology marquee, and reveals that only fire once. All of it collapses under `prefers-reduced-motion`.
 
 ---
 
@@ -29,7 +30,8 @@ Two rules keep it pleasant to use:
 - **Styling**: Tailwind CSS v4 with a warm token set in `src/app/globals.css`
 - **Typography**: Sora (display), Inter (prose), JetBrains Mono (code), self-hosted via `next/font`
 - **Icons**: Lucide React
-- **Pointer**: a custom dot-and-ring cursor (`src/components/CustomCursor.tsx`) that stands in for the system pointer on desktop. The native pointer is hidden from JavaScript only, and only while the custom one is actually on screen — so a failed script, a touch device, or a narrow window never leaves a visitor without a cursor.
+- **Pointer**: a two-tone ink ring and dot (`src/components/CustomCursor.tsx`) that stands in for the system pointer on desktop, animating by size rather than by scaling a hairline so the circle stays crisp. The native pointer is hidden from JavaScript only, and only while the custom one is actually on screen — so a failed script, a touch device, or a narrow window never leaves a visitor without a cursor.
+- **Navigation**: a full-bleed bar, edge to edge, with a scroll-progress hairline and a `BackToTop` control that appears after the first screen.
 
 ---
 

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { projects } from "@/data/portfolio";
+import { PageBackdrop } from "@/components/PageBackdrop";
 import { ArrowLeft, ArrowUpRight, Github } from "lucide-react";
 
 interface PageProps {
@@ -39,12 +40,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
 
   return (
     <article className="relative overflow-hidden">
-      <div
-        className="pointer-events-none absolute -left-24 top-16 h-80 w-80 rounded-full bg-accent/15 blur-3xl animate-float"
-        aria-hidden="true"
-      />
+      <PageBackdrop height="620px" />
 
-      <div className="relative mx-auto max-w-4xl px-4 pb-16 sm:px-8">
+      <div className="relative mx-auto max-w-4xl px-4 pb-16 sm:px-6 lg:px-8">
         <div className="pt-10">
           <Link
             href="/projects"

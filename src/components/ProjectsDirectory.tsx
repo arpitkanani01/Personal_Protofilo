@@ -66,7 +66,7 @@ export function ProjectsDirectory({
                 className={cn(
                   "cursor-pointer rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors duration-200",
                   isSelected
-                    ? "bg-surface text-ink shadow-elevation-1"
+                    ? "bg-ink text-white shadow-chip"
                     : "text-faint hover:text-ink"
                 )}
               >

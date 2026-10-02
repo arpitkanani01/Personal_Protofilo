@@ -1,6 +1,8 @@
 import { personalInfo } from "@/data/portfolio";
 import { PageHeader } from "@/components/PageHeader";
 import { ContactForm } from "@/components/ContactForm";
+import { PageBackdrop } from "@/components/PageBackdrop";
+import { Reveal } from "@/components/Reveal";
 import {
   ArrowUpRight,
   Mail,
@@ -18,12 +20,9 @@ export const metadata = {
 export default function ContactPage() {
   return (
     <div className="relative overflow-hidden">
-      <div
-        className="pointer-events-none absolute -left-24 top-24 h-80 w-80 rounded-full bg-accent/15 blur-3xl animate-float"
-        aria-hidden="true"
-      />
+      <PageBackdrop height="640px" />
 
-      <div className="relative mx-auto max-w-5xl px-4 pb-16 sm:px-8">
+      <div className="relative mx-auto max-w-5xl px-4 pb-16 sm:px-6 lg:px-8">
         <PageHeader
           eyebrow="Contact"
           title="Let's build something."
@@ -32,7 +31,7 @@ export default function ContactPage() {
 
         <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-12">
           {/* Details */}
-          <div className="space-y-6 md:col-span-5">
+          <Reveal className="space-y-6 md:col-span-5">
             <div className="rounded-3xl border border-line bg-surface p-6 shadow-soft">
               <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-faint">
                 Direct contact
@@ -108,12 +107,12 @@ export default function ContactPage() {
                 </a>
               </div>
             </div>
-          </div>
+          </Reveal>
 
           {/* Form */}
-          <div className="md:col-span-7">
+          <Reveal className="md:col-span-7" delay={120}>
             <ContactForm />
-          </div>
+          </Reveal>
         </div>
       </div>
     </div>

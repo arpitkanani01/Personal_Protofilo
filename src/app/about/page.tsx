@@ -2,6 +2,8 @@ import Link from "next/link";
 import { personalInfo, skills, experience } from "@/data/portfolio";
 import { PageHeader } from "@/components/PageHeader";
 import { SectionHeader } from "@/components/SectionHeader";
+import { PageBackdrop } from "@/components/PageBackdrop";
+import { Reveal } from "@/components/Reveal";
 import { ArrowRight } from "lucide-react";
 
 export const metadata = {
@@ -21,10 +23,7 @@ const skillGroups = [
 export default function AboutPage() {
   return (
     <div className="relative overflow-hidden">
-      <div
-        className="pointer-events-none absolute -left-32 top-10 h-80 w-80 rounded-full bg-accent/15 blur-3xl animate-float"
-        aria-hidden="true"
-      />
+      <PageBackdrop height="700px" />
 
       <div className="relative mx-auto max-w-5xl px-4 pb-16 sm:px-8">
         <PageHeader
@@ -34,7 +33,7 @@ export default function AboutPage() {
         />
 
         {/* Narrative */}
-        <section className="space-y-5">
+        <Reveal className="space-y-5">
           <h2 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
             Engineering reliable web applications{" "}
             <span className="text-gradient">and AI systems.</span>
@@ -45,7 +44,7 @@ export default function AboutPage() {
           <p className="text-base leading-relaxed text-muted">
             {personalInfo.aboutShort}
           </p>
-        </section>
+        </Reveal>
 
         {/* Technical stack */}
         <section className="mt-20">
@@ -56,25 +55,24 @@ export default function AboutPage() {
           />
 
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {skillGroups.map((group) => (
-              <div
-                key={group.label}
-                className="card-quiet rounded-2xl border border-line bg-surface p-6 shadow-soft"
-              >
-                <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-faint">
-                  {group.label}
-                </h3>
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  {group.items.map((item) => (
-                    <span
-                      key={item}
-                      className="rounded-lg border border-line bg-surface-2 px-2.5 py-1 font-mono text-[11px] font-medium text-muted"
-                    >
-                      {item}
-                    </span>
-                  ))}
+            {skillGroups.map((group, index) => (
+              <Reveal key={group.label} delay={index * 70}>
+                <div className="card-quiet h-full rounded-2xl border border-line bg-surface p-6 shadow-soft">
+                  <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-faint">
+                    {group.label}
+                  </h3>
+                  <div className="mt-4 flex flex-wrap gap-1.5">
+                    {group.items.map((item) => (
+                      <span
+                        key={item}
+                        className="rounded-lg border border-line bg-surface-2 px-2.5 py-1 font-mono text-[11px] font-medium text-muted"
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              </Reveal>
             ))}
           </div>
         </section>
@@ -87,7 +85,8 @@ export default function AboutPage() {
             description="Where I have been building, and what I shipped there."
           />
 
-          <ol className="relative space-y-8 border-l border-line pl-6 sm:pl-8">
+          <Reveal>
+            <ol className="relative space-y-8 border-l border-line pl-6 sm:pl-8">
             {experience.map((item) => (
               <li key={item.period} className="relative">
                 <span
@@ -105,8 +104,9 @@ export default function AboutPage() {
                   {item.description}
                 </p>
               </li>
-            ))}
-          </ol>
+              ))}
+            </ol>
+          </Reveal>
         </section>
 
         {/* CTA */}

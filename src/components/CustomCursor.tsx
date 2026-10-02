@@ -22,29 +22,33 @@ const INTERACTIVE_SELECTOR = [
 ].join(",");
 
 /**
- * Must match the `md:` class on the elements below. Below this width the
+ * Must match the `md:` class on the elements below — below this width the
  * cursor elements are `display: none`, so hiding the native pointer here
  * would leave the visitor with no pointer at all.
  */
 const VISIBLE_MEDIA_QUERY = "(min-width: 768px)";
 
-const HOVER_SCALE = 2;
-const PRESS_SCALE = 0.82;
-const HOVER_PRESS_SCALE = 1.7;
+/* Resting and hover sizes, in whole pixels. */
+const RING_SIZE = 34;
+const RING_HOVER = 54;
+const RING_PRESS = 28;
+
+const DOT_SIZE = 6;
+const DOT_HOVER = 4;
+const DOT_PRESS = 8;
 
 /**
- * A circular pointer that stands in for the system cursor: a small filled
- * dot that tracks the pointer almost exactly, and a slower ring that trails
- * it and swells over interactive elements.
+ * A two-tone pointer that stands in for the system cursor: an ink ring with a
+ * thin light outline, and a solid ink dot at its centre.
  *
- * The native pointer is hidden via a `data-custom-cursor` flag on <html>,
- * set from here rather than in the markup — so nothing disappears if this
- * script fails to run — and only while this cursor is actually on screen
- * (fine pointer *and* a wide enough viewport). Both conditions are watched,
- * so narrowing a desktop window hands the native pointer back.
+ * Deliberately does **not** use `mix-blend-mode`: a difference blend repaints
+ * whatever sits underneath, which made button colours appear to change inside
+ * the cursor. The two-tone treatment stays legible on light and dark surfaces
+ * without touching a single pixel of the page.
  *
- * Position is written straight to the DOM inside one rAF loop, so tracking
- * never causes a React render.
+ * Size is animated through width/height rather than `transform: scale()`, so
+ * the circle is re-rasterised at each size instead of a scaled hairline
+ * breaking up into ragged edges.
  */
 export function CustomCursor() {
   const dotRef = useRef<HTMLDivElement | null>(null);
@@ -64,9 +68,8 @@ export function CustomCursor() {
 
     // A factor of 1 means "no easing": the cursor still works, it just stops
     // being animated for people who asked for less motion.
-    const dotEase = prefersReducedMotion ? 1 : 0.32;
-    const ringEase = prefersReducedMotion ? 1 : 0.16;
-    const scaleEase = prefersReducedMotion ? 1 : 0.2;
+    const dotEase = prefersReducedMotion ? 1 : 0.34;
+    const ringEase = prefersReducedMotion ? 1 : 0.18;
 
     const startX = window.innerWidth / 2;
     const startY = window.innerHeight / 2;
@@ -80,8 +83,6 @@ export function CustomCursor() {
 
     let hovered = false;
     let pressed = false;
-    let scale = 1;
-    let targetScale = 1;
     let visible = false;
     let placed = false;
     let frame = 0;
@@ -116,12 +117,34 @@ export function CustomCursor() {
       setVisible(true);
     };
 
-    const applyScale = () => {
-      if (hovered) {
-        targetScale = pressed ? HOVER_PRESS_SCALE : HOVER_SCALE;
-      } else {
-        targetScale = pressed ? PRESS_SCALE : 1;
-      }
+    const applySize = () => {
+      const ringSize = hovered
+        ? pressed
+          ? RING_PRESS + 4
+          : RING_HOVER
+        : pressed
+          ? RING_PRESS
+          : RING_SIZE;
+
+      const dotSize = hovered
+        ? pressed
+          ? DOT_PRESS - 2
+          : DOT_HOVER
+        : pressed
+          ? DOT_PRESS
+          : DOT_SIZE;
+
+      ring.style.width = `${ringSize}px`;
+      ring.style.height = `${ringSize}px`;
+      ring.style.borderColor = hovered
+        ? "var(--color-accent)"
+        : "var(--color-ink)";
+      ring.style.backgroundColor = hovered
+        ? "rgba(79, 70, 229, 0.08)"
+        : "transparent";
+
+      dot.style.width = `${dotSize}px`;
+      dot.style.height = `${dotSize}px`;
     };
 
     const paint = () => {
@@ -129,10 +152,10 @@ export function CustomCursor() {
       dotY += (pointerY - dotY) * dotEase;
       ringX += (pointerX - ringX) * ringEase;
       ringY += (pointerY - ringY) * ringEase;
-      scale += (targetScale - scale) * scaleEase;
 
-      dot.style.transform = `translate3d(${dotX}px, ${dotY}px, 0) translate(-50%, -50%)`;
-      ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%) scale(${scale})`;
+      // Rounded to whole pixels so the ring's edge never lands mid-pixel.
+      dot.style.transform = `translate3d(${Math.round(dotX)}px, ${Math.round(dotY)}px, 0) translate(-50%, -50%)`;
+      ring.style.transform = `translate3d(${Math.round(ringX)}px, ${Math.round(ringY)}px, 0) translate(-50%, -50%)`;
 
       frame = window.requestAnimationFrame(paint);
     };
@@ -148,20 +171,20 @@ export function CustomCursor() {
 
       const target = event.target as Element | null;
       hovered = Boolean(target?.closest?.(INTERACTIVE_SELECTOR));
-      applyScale();
+      applySize();
     };
 
     const handlePointerDown = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
       place(event.clientX, event.clientY);
       pressed = true;
-      applyScale();
+      applySize();
     };
 
     const handlePointerUp = (event: PointerEvent) => {
       if (event.pointerType === "mouse") place(event.clientX, event.clientY);
       pressed = false;
-      applyScale();
+      applySize();
     };
 
     const handleLeave = () => setVisible(false);
@@ -172,6 +195,7 @@ export function CustomCursor() {
       running = true;
 
       document.documentElement.dataset.customCursor = "true";
+      applySize();
 
       window.addEventListener("pointermove", handlePointerMove, {
         passive: true
@@ -201,8 +225,6 @@ export function CustomCursor() {
       hovered = false;
       pressed = false;
       placed = false;
-      scale = 1;
-      targetScale = 1;
 
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerover", handlePointerOver);
@@ -213,8 +235,8 @@ export function CustomCursor() {
       document.removeEventListener("mouseenter", handleEnter);
     };
 
-    /* Only take over the pointer where a real one is being used on a wide
-       enough viewport — i.e. exactly when the cursor elements can be seen. */
+    /* Only take over the pointer where a real one is used on a wide enough
+       viewport — i.e. exactly when the cursor elements can be seen. */
     const sync = () => {
       if (finePointer.matches && wideEnough.matches) start();
       else stop();
@@ -233,19 +255,32 @@ export function CustomCursor() {
 
   return (
     <>
-      {/* Trailing ring */}
+      {/* Ring */}
       <div
         ref={ringRef}
         aria-hidden="true"
-        style={{ opacity: 0, willChange: "transform" }}
-        className="pointer-events-none fixed left-0 top-0 z-[9999] hidden h-9 w-9 rounded-full border border-white mix-blend-difference md:block"
+        style={{
+          opacity: 0,
+          width: RING_SIZE,
+          height: RING_SIZE,
+          borderColor: "var(--color-ink)",
+          transition:
+            "width 0.22s cubic-bezier(0.22,1,0.36,1), height 0.22s cubic-bezier(0.22,1,0.36,1), border-color 0.22s ease, background-color 0.22s ease, opacity 0.2s ease"
+        }}
+        className="pointer-events-none fixed left-0 top-0 z-[9999] hidden rounded-full border-[1.5px] shadow-[0_0_0_1px_rgba(255,255,255,0.7)] md:block"
       />
-      {/* Precise dot */}
+      {/* Dot */}
       <div
         ref={dotRef}
         aria-hidden="true"
-        style={{ opacity: 0, willChange: "transform" }}
-        className="pointer-events-none fixed left-0 top-0 z-[9999] hidden h-1.5 w-1.5 rounded-full bg-white mix-blend-difference md:block"
+        style={{
+          opacity: 0,
+          width: DOT_SIZE,
+          height: DOT_SIZE,
+          transition:
+            "width 0.22s cubic-bezier(0.22,1,0.36,1), height 0.22s cubic-bezier(0.22,1,0.36,1), opacity 0.2s ease"
+        }}
+        className="pointer-events-none fixed left-0 top-0 z-[9999] hidden rounded-full bg-ink shadow-[0_0_0_1px_rgba(255,255,255,0.75)] md:block"
       />
     </>
   );

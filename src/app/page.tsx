@@ -4,11 +4,19 @@ import {
   statistics,
   projects,
   services,
-  skills
+  skills,
+  faqs
 } from "@/data/portfolio";
 import { ProjectCard } from "@/components/ProjectCard";
 import { SectionHeader } from "@/components/SectionHeader";
-import { ArrowRight, ArrowUpRight, Github } from "lucide-react";
+import { Reveal } from "@/components/Reveal";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  Github,
+  Sparkles
+} from "lucide-react";
 
 const marqueeItems = Array.from(
   new Set([
@@ -20,36 +28,43 @@ const marqueeItems = Array.from(
   ])
 );
 
+const process = [
+  { step: "01", title: "Scope", copy: "Goals, constraints, and what done looks like." },
+  { step: "02", title: "Architect", copy: "Schema, API contracts, and stack decisions." },
+  { step: "03", title: "Build", copy: "Short cycles with visible, reviewable progress." },
+  { step: "04", title: "Ship", copy: "Performance pass, deploy, and handover." }
+];
+
 export default function HomePage() {
   const featuredProjects = projects.filter((p) => p.featured);
+  const showcase = featuredProjects[0];
 
   return (
-    <div className="relative overflow-hidden">
-      {/* Decorative gradients behind the whole page */}
-      <div
-        className="pointer-events-none absolute -top-32 -left-24 h-96 w-96 rounded-full bg-accent/20 blur-3xl animate-float"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute top-24 right-0 h-80 w-80 rounded-full bg-coral/20 blur-3xl animate-float"
-        aria-hidden="true"
-      />
+    <div className="relative">
+      {/* Grid + colour field behind the opening screen */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[880px] overflow-hidden">
+        <div className="bg-mesh absolute inset-0" />
+        <div
+          className="bg-grid-fine absolute inset-0 [mask-image:radial-gradient(120%_80%_at_50%_0%,#000_35%,transparent_78%)]"
+          aria-hidden="true"
+        />
+      </div>
 
-      <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-8 sm:pt-20">
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Hero */}
         <section
           aria-labelledby="hero-title"
-          className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12"
+          className="grid grid-cols-1 items-center gap-12 pb-16 pt-16 lg:grid-cols-12 lg:pt-24"
         >
-          <div className="animate-rise lg:col-span-7">
-            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-faint shadow-soft">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
+          <div className="animate-rise lg:col-span-6">
+            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-muted shadow-chip">
+              <span className="h-1.5 w-1.5 rounded-full bg-coral animate-pulse" />
               {personalInfo.availability}
             </span>
 
             <h1
               id="hero-title"
-              className="mt-6 font-display text-4xl font-bold leading-[1.06] tracking-tight text-ink sm:text-6xl md:text-7xl"
+              className="mt-6 font-display text-[2.6rem] font-bold leading-[1.04] tracking-tight text-ink sm:text-6xl lg:text-[4.2rem]"
             >
               Building software that{" "}
               <span className="text-gradient">works at scale.</span>
@@ -70,7 +85,7 @@ export default function HomePage() {
 
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-5 py-3 text-sm font-semibold text-ink transition-colors duration-200 hover:border-line-strong"
+                className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface px-5 py-3 text-sm font-semibold text-ink transition-colors duration-200 hover:border-ink"
               >
                 Get in touch
               </Link>
@@ -85,42 +100,76 @@ export default function HomePage() {
                 <Github className="h-4 w-4" />
               </a>
             </div>
+
+            <dl className="mt-10 grid max-w-lg grid-cols-3 divide-x divide-line border-t border-line pt-6">
+              {statistics.slice(0, 3).map((stat) => (
+                <div key={stat.label} className="px-4 first:pl-0">
+                  <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-faint">
+                    {stat.label}
+                  </dt>
+                  <dd className="mt-1 font-display text-xl font-bold tabular-nums text-ink">
+                    {stat.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
 
           {/* Code panel */}
-          <div className="animate-rise lg:col-span-5">
-            <div className="overflow-hidden rounded-3xl bg-ink shadow-lift">
-              <div className="flex items-center gap-2 border-b border-white/10 px-5 py-3.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-coral/80" />
-                <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-                <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-                <span className="ml-2 font-mono text-[11px] text-white/45">
-                  engineer.ts
-                </span>
-              </div>
+          <div className="animate-rise lg:col-span-6">
+            <div className="rounded-3xl border border-black/5 bg-ink p-1.5 shadow-lift">
+              <div className="rounded-[1.35rem] bg-[#1a1610]">
+                <div className="flex items-center gap-2 border-b border-white/10 px-5 py-3.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-coral/80" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+                  <span className="ml-2 font-mono text-[11px] text-white/45">
+                    engineer.ts
+                  </span>
+                  <span className="ml-auto inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-white/35">
+                    <Sparkles className="h-3 w-3" />
+                    live
+                  </span>
+                </div>
 
-              <pre className="overflow-x-auto px-5 py-5 font-mono text-[12.5px] leading-relaxed text-white/85">
-                <code>
-                  <span className="text-indigo-300">const</span> engineer{" "}
-                  <span className="text-white/45">=</span> {"{"}
-                  {"\n"} name<span className="text-white/45">:</span>{" "}
-                  <span className="text-coral">'Arpit Kanani'</span>
-                  <span className="text-white/45">,</span>
-                  {"\n"} focus<span className="text-white/45">:</span>{" "}
-                  <span className="text-coral">'distributed systems'</span>
-                  <span className="text-white/45">,</span>
-                  {"\n"} stack<span className="text-white/45">:</span>{" "}
-                  <span className="text-coral">'full-stack + ai/ml'</span>
-                  <span className="text-white/45">,</span>
-                  {"\n"} location<span className="text-white/45">:</span>{" "}
-                  <span className="text-coral">'Morbi, India'</span>
-                  <span className="text-white/45">,</span>
-                  {"\n"} ships<span className="text-white/45">:</span>{" "}
-                  <span className="text-coral">'production-ready'</span>
-                  {"\n"}
-                  {"}"}
-                </code>
-              </pre>
+                <pre className="overflow-x-auto px-5 py-5 font-mono text-[12.5px] leading-relaxed text-white/85">
+                  <code>
+                    <span className="text-indigo-300">const</span> engineer{" "}
+                    <span className="text-white/45">=</span> {"{"}
+                    {"\n"} name<span className="text-white/45">:</span>{" "}
+                    <span className="text-coral">'Arpit Kanani'</span>
+                    <span className="text-white/45">,</span>
+                    {"\n"} focus<span className="text-white/45">:</span>{" "}
+                    <span className="text-coral">'distributed systems'</span>
+                    <span className="text-white/45">,</span>
+                    {"\n"} stack<span className="text-white/45">:</span>{" "}
+                    <span className="text-coral">'full-stack + ai/ml'</span>
+                    <span className="text-white/45">,</span>
+                    {"\n"} location<span className="text-white/45">:</span>{" "}
+                    <span className="text-coral">'Morbi, India'</span>
+                    <span className="text-white/45">,</span>
+                    {"\n"} ships<span className="text-white/45">:</span>{" "}
+                    <span className="text-coral">'production-ready'</span>
+                    {"\n"}
+                    {"}"}
+                  </code>
+                </pre>
+
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/10 px-5 py-3.5">
+                  <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-white/45">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                    Open to work
+                  </span>
+                  <span className="h-3 w-px bg-white/15" />
+                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/45">
+                    {personalInfo.location}
+                  </span>
+                  <span className="h-3 w-px bg-white/15" />
+                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/45">
+                    Replies in 24h
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -128,7 +177,7 @@ export default function HomePage() {
         {/* Technology marquee */}
         <section
           aria-label="Technologies I work with"
-          className="marquee-mask mt-16 flex overflow-hidden border-y border-line py-5"
+          className="marquee-mask flex overflow-hidden border-y border-line py-5"
         >
           <div className="flex w-max animate-marquee items-center">
             {[...marqueeItems, ...marqueeItems].map((item, index) => (
@@ -143,103 +192,242 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Statistics */}
-        <section aria-label="Statistics" className="mt-16">
-          <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
-            {statistics.map((stat) => (
-              <div key={stat.label}>
-                <div className="text-gradient font-display text-4xl font-bold tabular-nums sm:text-5xl">
-                  {stat.value}
-                </div>
-                <div className="mt-2 text-sm text-muted">{stat.label}</div>
-              </div>
-            ))}
-          </div>
-        </section>
-
         {/* Featured work */}
-        <section aria-labelledby="featured-work" className="mt-24">
-          <SectionHeader
-            eyebrow="Selected work"
-            title="Systems that shipped"
-            description="A few projects that made it to production and solved a real problem along the way."
-            action={
-              <Link
-                href="/projects"
-                className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-accent transition-colors hover:text-accent-ink"
-              >
-                <span>See all projects</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            }
-          />
+        <section aria-labelledby="featured-work" className="pt-20">
+          <Reveal>
+            <SectionHeader
+              eyebrow="Selected work"
+              title="Systems that shipped"
+              description="A few projects that made it to production and solved a real problem along the way."
+              action={
+                <Link
+                  href="/projects"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-line-strong"
+                >
+                  <span>All projects</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              }
+            />
+          </Reveal>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {featuredProjects.map((project) => (
-              <ProjectCard key={project.slug} project={project} />
+            {featuredProjects.map((project, index) => (
+              <Reveal key={project.slug} delay={index * 90}>
+                <ProjectCard project={project} />
+              </Reveal>
             ))}
           </div>
         </section>
 
-        {/* Services */}
-        <section aria-labelledby="what-i-do" className="mt-24">
-          <SectionHeader
-            eyebrow="What I do"
-            title="From architecture to production"
-            description="Four ways I help teams ship software that holds up in the real world."
-          />
+        {/* Capabilities */}
+        <section aria-labelledby="capabilities" className="pt-20">
+          <Reveal>
+            <SectionHeader
+              eyebrow="What I do"
+              title="From architecture to production"
+              description="Four disciplines, each with concrete deliverables rather than vague promises."
+            />
+          </Reveal>
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {services.map((service) => (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {services.map((service, index) => (
+              <Reveal key={service.number} delay={index * 80}>
+                <div className="card-quiet flex h-full flex-col rounded-2xl border border-line bg-surface p-6 shadow-soft">
+                  <span className="text-gradient font-display text-2xl font-bold">
+                    {service.number}
+                  </span>
+                  <h3 className="mt-3 font-display text-base font-semibold tracking-tight text-ink">
+                    {service.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">
+                    {service.description}
+                  </p>
+
+                  <ul className="mt-5 space-y-2 border-t border-line pt-4">
+                    {service.deliverables.slice(0, 3).map((item) => (
+                      <li
+                        key={item}
+                        className="flex items-start gap-2 text-[13px] leading-snug text-muted"
+                      >
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
+        {/* Process */}
+        <section aria-labelledby="process" className="pt-20">
+          <Reveal>
+            <SectionHeader
+              eyebrow="Process"
+              title="How a project runs"
+              description="Four stages, so you always know exactly where things stand."
+            />
+          </Reveal>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {process.map((phase, index) => (
+              <Reveal key={phase.step} delay={index * 70}>
+                <div className="h-full rounded-2xl border border-line bg-warm p-6">
+                  <div className="font-mono text-xs font-semibold text-accent-ink">
+                    {phase.step}
+                  </div>
+                  <h3 className="mt-3 font-display text-base font-semibold tracking-tight text-ink">
+                    {phase.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">
+                    {phase.copy}
+                  </p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
+        {/* Dark showcase band */}
+        {showcase && (
+          <Reveal className="pt-20">
+            <section className="relative overflow-hidden rounded-3xl bg-ink px-8 py-12 sm:px-12">
               <div
-                key={service.number}
-                className="card-quiet rounded-2xl border border-line bg-surface p-6 shadow-soft"
-              >
-                <span className="text-gradient font-display text-3xl font-bold">
-                  {service.number}
-                </span>
-                <h3 className="mt-4 font-display text-base font-semibold tracking-tight text-ink">
-                  {service.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">
-                  {service.description}
-                </p>
+                className="bg-grid-dark pointer-events-none absolute inset-0 opacity-70"
+                aria-hidden="true"
+              />
+              <div
+                className="pointer-events-none absolute -top-28 right-8 h-72 w-72 rounded-full bg-accent/30 blur-3xl animate-float"
+                aria-hidden="true"
+              />
+              <div
+                className="pointer-events-none absolute -bottom-32 left-4 h-72 w-72 rounded-full bg-coral/20 blur-3xl animate-float"
+                aria-hidden="true"
+              />
+
+              <div className="relative grid gap-10 lg:grid-cols-12">
+                <div className="lg:col-span-7">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.16em] text-white/55">
+                    Case study
+                  </span>
+                  <h2 className="mt-5 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                    {showcase.title}
+                  </h2>
+                  <p className="mt-4 max-w-lg text-sm leading-relaxed text-white/60">
+                    {showcase.description}
+                  </p>
+
+                  <div className="mt-7 flex flex-wrap items-center gap-3">
+                    <Link
+                      href={`/projects/${showcase.slug}`}
+                      className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-white shadow-accent transition-colors duration-200 hover:bg-accent-ink"
+                    >
+                      <span>Read the case study</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                    <a
+                      href={showcase.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-sm font-semibold text-white/80 transition-colors duration-200 hover:border-white/40 hover:text-white"
+                    >
+                      <Github className="h-4 w-4" />
+                      <span>Source</span>
+                    </a>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-5">
+                  <div className="grid grid-cols-3 gap-4 rounded-2xl border border-white/10 bg-white/5 p-6">
+                    {showcase.metrics.map((metric) => (
+                      <div key={metric.label}>
+                        <div className="text-gradient font-display text-2xl font-bold tabular-nums">
+                          {metric.value}
+                        </div>
+                        <div className="mt-1.5 font-mono text-[10px] uppercase leading-tight tracking-[0.12em] text-white/45">
+                          {metric.label}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="mt-4 flex flex-wrap gap-1.5">
+                    {showcase.techStack.map((tech) => (
+                      <span
+                        key={tech}
+                        className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-[11px] text-white/60"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </div>
               </div>
+            </section>
+          </Reveal>
+        )}
+
+        {/* FAQ */}
+        <section aria-labelledby="faq" className="pt-20">
+          <Reveal>
+            <SectionHeader
+              eyebrow="FAQ"
+              title="Before you write"
+              description="The three things people usually ask first."
+            />
+          </Reveal>
+
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            {faqs.map((faq, index) => (
+              <Reveal key={faq.question} delay={index * 80}>
+                <div className="card-quiet h-full rounded-2xl border border-line bg-surface p-6 shadow-soft">
+                  <h3 className="font-display text-base font-semibold tracking-tight text-ink">
+                    {faq.question}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">
+                    {faq.answer}
+                  </p>
+                </div>
+              </Reveal>
             ))}
           </div>
         </section>
 
         {/* Closing CTA */}
-        <section className="relative mt-24 overflow-hidden rounded-3xl bg-ink px-8 py-12 sm:px-12">
-          <div
-            className="pointer-events-none absolute inset-0 bg-dots-dark opacity-50"
-            aria-hidden="true"
-          />
-          <div
-            className="pointer-events-none absolute -top-24 right-10 h-64 w-64 rounded-full bg-accent/30 blur-3xl"
-            aria-hidden="true"
-          />
+        <Reveal className="py-20">
+          <section className="relative overflow-hidden rounded-3xl border border-line bg-surface px-8 py-12 shadow-lift sm:px-12">
+            <div
+              className="pointer-events-none absolute -top-24 -right-10 h-64 w-64 rounded-full bg-accent/20 blur-3xl"
+              aria-hidden="true"
+            />
+            <div
+              className="pointer-events-none absolute -bottom-24 -left-10 h-64 w-64 rounded-full bg-coral/20 blur-3xl"
+              aria-hidden="true"
+            />
 
-          <div className="relative flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
-            <div>
-              <h2 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                Have a project in mind?
-              </h2>
-              <p className="mt-2 max-w-lg text-sm leading-relaxed text-white/60">
-                Tell me what you&apos;re building and I&apos;ll help you scope,
-                architect, and ship it.
-              </p>
+            <div className="relative flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+              <div>
+                <h2 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+                  Have a project in mind?
+                </h2>
+                <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted">
+                  Tell me what you&apos;re building and I&apos;ll help you
+                  scope, architect, and ship it.
+                </p>
+              </div>
+
+              <Link
+                href="/contact"
+                className="inline-flex shrink-0 items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-accent"
+              >
+                <span>Start a conversation</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
             </div>
-
-            <Link
-              href="/contact"
-              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-white shadow-accent transition-colors duration-200 hover:bg-accent-ink"
-            >
-              <span>Start a conversation</span>
-              <ArrowUpRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </section>
+          </section>
+        </Reveal>
       </div>
     </div>
   );

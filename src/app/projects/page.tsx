@@ -1,6 +1,7 @@
 import { projects } from "@/data/portfolio";
 import { PageHeader } from "@/components/PageHeader";
 import { ProjectsDirectory } from "@/components/ProjectsDirectory";
+import { PageBackdrop } from "@/components/PageBackdrop";
 
 export const metadata = {
   title: "Projects | Arpit Kanani — Full Stack & AI/ML Engineer",
@@ -11,12 +12,9 @@ export const metadata = {
 export default function ProjectsPage() {
   return (
     <div className="relative overflow-hidden">
-      <div
-        className="pointer-events-none absolute -right-32 top-8 h-80 w-80 rounded-full bg-accent/15 blur-3xl animate-float"
-        aria-hidden="true"
-      />
+      <PageBackdrop height="600px" />
 
-      <div className="relative mx-auto max-w-6xl px-4 pb-16 sm:px-8">
+      <div className="relative mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:px-8">
         <PageHeader
           eyebrow="Portfolio"
           title="Projects"

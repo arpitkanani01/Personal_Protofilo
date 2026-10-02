@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono, Sora } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { BackToTop } from "@/components/BackToTop";
 import { CustomCursor } from "@/components/CustomCursor";
 
 const inter = Inter({
@@ -74,6 +75,9 @@ export default function RootLayout({
         </main>
 
         <Footer />
+
+        {/* Appears once the reader is past the first screen. */}
+        <BackToTop />
 
         {/* Stands in for the system pointer on desktop. */}
         <CustomCursor />
