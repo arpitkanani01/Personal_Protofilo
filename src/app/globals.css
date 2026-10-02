@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #fafafa;
+    --bg-tertiary: #f4f4f5;
+    --border-subtle: #e4e4e7;
+    --border-strong: #d4d4d8;
+    --border-active: #000000;
+    --text-primary: #000000;
+    --text-secondary: #52525b;
+    --text-muted: #71717a;
+    --text-faint: #a1a1aa;
+  }
+
+  * {
+    border-color: var(--border-subtle);
+  }
+
+  html {
+    background-color: #ffffff;
+    color: #000000;
+    color-scheme: light;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11", "tnum";
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #ffffff;
+    color: #000000;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  ::selection {
+    background-color: #000000;
+    color: #ffffff;
+  }
+
+  /* Accessible focus rings */
+  :focus-visible {
+    outline: 2px solid #000000 !important;
+    outline-offset: 2px !important;
+  }
+
+  /* Architectural grid line utility */
+  .grid-crosshair {
+    position: relative;
+  }
+  .grid-crosshair::after {
+    content: "+";
+    position: absolute;
+    top: -8px;
+    left: -6px;
+    font-family: monospace;
+    font-size: 11px;
+    color: #a1a1aa;
+    line-height: 1;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  /* Micro hairline rules */
+  .hairline-border {
+    border-width: 1px;
+    border-style: solid;
+    border-color: #e4e4e7;
+  }
+
+  .hairline-border-hover:hover {
+    border-color: #000000;
+  }
+}
+
+/* Tabular figures for telemetry */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom difference cursor styling */
+.custom-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: #000000;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  z-index: 99999;
+  transform: translate(-50%, -50%);
+  transition: width 0.15s ease, height 0.15s ease, opacity 0.15s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
