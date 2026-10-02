@@ -13,7 +13,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
       <Link
         href={`/projects/${project.slug}`}
         aria-label={`${project.title} case study`}
-        className="flex h-32 flex-col justify-between bg-black p-5"
+        className="flex h-32 flex-col justify-between bg-black p-5 transition-colors duration-300 hover:bg-[#1c1810]"
       >
         <div className="flex items-center justify-between">
           <span className="rounded-full bg-white/10 px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-white/75">
@@ -59,7 +59,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
         <div className="mt-6 flex items-center justify-between border-t border-line pt-5">
           <Link
             href={`/projects/${project.slug}`}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink transition-colors group-hover:text-accent"
+            className="inline-flex items-center gap-1.5 rounded-lg text-sm font-semibold text-ink transition-colors hover:text-coral group-hover:text-accent"
           >
             <span>Case study</span>
             <span className="transition-transform duration-300 group-hover:translate-x-1">
@@ -74,7 +74,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`${project.title} live demo`}
-                className="inline-flex h-8 items-center gap-1 rounded-lg px-2.5 font-mono text-[11px] font-medium text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+                className="inline-flex h-8 items-center gap-1 rounded-lg px-2.5 font-mono text-[11px] font-medium text-muted transition-colors hover:bg-accent-soft hover:text-accent-ink"
               >
                 <span>Live</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
@@ -86,7 +86,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`${project.title} on GitHub`}
-              className="inline-flex h-8 items-center gap-1 rounded-lg px-2.5 font-mono text-[11px] font-medium text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+              className="inline-flex h-8 items-center gap-1 rounded-lg px-2.5 font-mono text-[11px] font-medium text-muted transition-colors hover:bg-accent-soft hover:text-accent-ink"
             >
               <Github className="h-3.5 w-3.5" />
               <span>Code</span>

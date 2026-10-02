@@ -67,7 +67,7 @@ export function ProjectsDirectory({
                   "cursor-pointer rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors duration-200",
                   isSelected
                     ? "bg-ink text-white shadow-chip"
-                    : "text-faint hover:text-ink"
+                    : "text-faint hover:bg-canvas hover:text-accent-ink"
                 )}
               >
                 {category}
@@ -87,7 +87,7 @@ export function ProjectsDirectory({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search stack, e.g. PyTorch"
-            className="w-full rounded-full border border-line bg-surface-2 py-2 pl-10 pr-4 text-sm text-ink outline-none transition-colors placeholder:text-faint focus:border-accent focus:bg-white"
+            className="w-full rounded-full border border-line bg-surface-2 py-2 pl-10 pr-4 text-sm text-ink outline-none transition-colors placeholder:text-faint hover:border-line-strong hover:bg-surface focus:border-accent focus:bg-white"
           />
         </div>
       </div>
@@ -108,7 +108,7 @@ export function ProjectsDirectory({
           <button
             type="button"
             onClick={reset}
-            className="cursor-pointer font-medium text-accent transition-colors hover:text-accent-ink"
+            className="cursor-pointer font-medium text-accent transition-colors hover:text-coral"
           >
             Clear filters
           </button>

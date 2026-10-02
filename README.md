@@ -14,7 +14,7 @@ Three rules keep it pleasant to use:
 
 ## 🧭 Multi-Page Route Structure
 
-- **`/` (Overview)**: Gradient hero with an availability badge and code panel, a scrolling technology marquee, gradient statistics, featured projects, the four service disciplines, and a dark collaboration banner.
+- **`/` (Overview)**: Gradient hero with an availability badge and code panel, a technology marquee that runs the full width of the viewport, gradient statistics, featured projects, the four service disciplines, the scroll-driven workflow, a dark case-study band, an FAQ, and a closing CTA.
 - **`/about` (About & Mindset)**: Engineering narrative, a technical toolkit grouped by discipline, and a career trajectory timeline.
 - **`/projects` (Project Directory)**: Filterable directory with category tabs derived from the project data (so a tab can never filter everything away) and a live search field.
 - **`/projects/[slug]` (Case Study Deep Dive)**: Flat-black cover, gradient metric row, overview, a warm problem panel beside an indigo solution panel, the tech stack, and adjacent-project navigation.
@@ -31,7 +31,8 @@ Three rules keep it pleasant to use:
 - **Typography**: Sora (display), Inter (prose), JetBrains Mono (code), self-hosted via `next/font`
 - **Icons**: Lucide React
 - **Pointer**: a two-tone ink ring and dot (`src/components/CustomCursor.tsx`) that stands in for the system pointer on desktop, animating by size rather than by scaling a hairline so the circle stays crisp. The native pointer is hidden from JavaScript only, and only while the custom one is actually on screen — so a failed script, a touch device, or a narrow window never leaves a visitor without a cursor.
-- **Navigation**: a full-bleed bar, edge to edge, with a scroll-progress hairline and a `BackToTop` control that appears after the first screen.
+- **Navigation**: a floating liquid bar — inset from the top and sides rather than welded to the edge — with round liquid nav buttons that ripple from the exact point you press, a scroll-progress hairline, and a `BackToTop` control that appears after the first screen. Pressing a button injects the ripple straight into the DOM instead of through state, so no render can land mid-gesture and swallow the click.
+- **Workflow**: the process section performs itself as you scroll. Each stage ticks over — check, rail fill, and counter — as it reaches the middle of the viewport, so the page shows where a project stands rather than just describing it.
 
 ---
 

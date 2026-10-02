@@ -9,7 +9,10 @@ import {
 } from "@/data/portfolio";
 import { ProjectCard } from "@/components/ProjectCard";
 import { SectionHeader } from "@/components/SectionHeader";
+import { PageBackdrop } from "@/components/PageBackdrop";
+import { ProcessSteps } from "@/components/ProcessSteps";
 import { Reveal } from "@/components/Reveal";
+import { TouchLink } from "@/components/TouchLink";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -42,13 +45,7 @@ export default function HomePage() {
   return (
     <div className="relative">
       {/* Grid + colour field behind the opening screen */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[880px] overflow-hidden">
-        <div className="bg-mesh absolute inset-0" />
-        <div
-          className="bg-grid-fine absolute inset-0 [mask-image:radial-gradient(120%_80%_at_50%_0%,#000_35%,transparent_78%)]"
-          aria-hidden="true"
-        />
-      </div>
+      <PageBackdrop height="880px" />
 
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Hero */}
@@ -75,27 +72,21 @@ export default function HomePage() {
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link
-                href="/projects"
-                className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-white shadow-accent transition-colors duration-200 hover:bg-accent-ink"
-              >
-                <span>View my work</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
+              <TouchLink href="/projects" className="btn-primary">
+                <span className="relative z-10">View my work</span>
+                <ArrowRight className="relative z-10 h-4 w-4" />
+              </TouchLink>
 
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface px-5 py-3 text-sm font-semibold text-ink transition-colors duration-200 hover:border-ink"
-              >
-                Get in touch
-              </Link>
+              <TouchLink href="/contact" className="btn-ghost">
+                <span className="relative z-10">Get in touch</span>
+              </TouchLink>
 
               <a
                 href={personalInfo.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub profile"
-                className="grid h-11 w-11 place-items-center rounded-full border border-line bg-surface text-muted transition-colors duration-200 hover:border-line-strong hover:text-ink"
+                className="grid h-11 w-11 place-items-center rounded-full border border-line bg-surface text-muted transition-colors duration-200 hover:border-accent hover:bg-accent-soft hover:text-accent-ink"
               >
                 <Github className="h-4 w-4" />
               </a>
@@ -174,23 +165,27 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Technology marquee */}
-        <section
-          aria-label="Technologies I work with"
-          className="marquee-mask flex overflow-hidden border-y border-line py-5"
-        >
-          <div className="flex w-max animate-marquee items-center">
-            {[...marqueeItems, ...marqueeItems].map((item, index) => (
-              <span
-                key={`${item}-${index}`}
-                className="flex items-center gap-6 whitespace-nowrap px-6 font-mono text-sm text-faint"
-              >
-                {item}
-                <span className="h-1 w-1 rounded-full bg-line-strong" />
-              </span>
-            ))}
-          </div>
-        </section>
+      </div>
+
+      {/* Technology marquee — spans the whole viewport, edge to edge */}
+      <section
+        aria-label="Technologies I work with"
+        className="marquee-mask relative flex w-full overflow-hidden border-y border-line bg-surface/50 py-6"
+      >
+        <div className="flex w-max animate-marquee items-center">
+          {[...marqueeItems, ...marqueeItems].map((item, index) => (
+            <span
+              key={`${item}-${index}`}
+              className="flex items-center gap-6 whitespace-nowrap px-6 font-mono text-sm text-faint"
+            >
+              {item}
+              <span className="h-1 w-1 rounded-full bg-line-strong" />
+            </span>
+          ))}
+        </div>
+      </section>
+
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
 
         {/* Featured work */}
         <section aria-labelledby="featured-work" className="pt-20">
@@ -200,13 +195,13 @@ export default function HomePage() {
               title="Systems that shipped"
               description="A few projects that made it to production and solved a real problem along the way."
               action={
-                <Link
+                <TouchLink
                   href="/projects"
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-line-strong"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-accent hover:bg-accent-soft hover:text-accent-ink"
                 >
-                  <span>All projects</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
+                  <span className="relative z-10">All projects</span>
+                  <ArrowRight className="relative z-10 h-4 w-4" />
+                </TouchLink>
               }
             />
           </Reveal>
@@ -261,32 +256,52 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Process */}
+        {/* Process — performs itself as you scroll */}
         <section aria-labelledby="process" className="pt-20">
           <Reveal>
             <SectionHeader
               eyebrow="Process"
               title="How a project runs"
-              description="Four stages, so you always know exactly where things stand."
+              description="Four stages that tick over as the work moves forward."
             />
           </Reveal>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {process.map((phase, index) => (
-              <Reveal key={phase.step} delay={index * 70}>
-                <div className="h-full rounded-2xl border border-line bg-warm p-6">
-                  <div className="font-mono text-xs font-semibold text-accent-ink">
-                    {phase.step}
-                  </div>
-                  <h3 className="mt-3 font-display text-base font-semibold tracking-tight text-ink">
-                    {phase.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">
-                    {phase.copy}
-                  </p>
-                </div>
-              </Reveal>
-            ))}
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <ProcessSteps steps={process} />
+            </div>
+
+            <div className="lg:col-span-5">
+              <div className="card-quiet rounded-2xl border border-line bg-surface p-6 shadow-soft lg:sticky lg:top-24">
+                <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-faint">
+                  What you get
+                </h3>
+                <ul className="mt-4 space-y-3">
+                  {[
+                    "A written scope before any code",
+                    "Reviewable progress every few days",
+                    "Performance and accessibility pass",
+                    "Handover notes and a deploy you can repeat"
+                  ].map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-start gap-2.5 text-sm leading-relaxed text-muted"
+                    >
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <TouchLink
+                  href="/contact"
+                  className="btn-primary mt-6 w-full"
+                >
+                  <span className="relative z-10">Start a project</span>
+                  <ArrowRight className="relative z-10 h-4 w-4" />
+                </TouchLink>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -418,13 +433,13 @@ export default function HomePage() {
                 </p>
               </div>
 
-              <Link
+              <TouchLink
                 href="/contact"
                 className="inline-flex shrink-0 items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-accent"
               >
-                <span>Start a conversation</span>
-                <ArrowUpRight className="h-4 w-4" />
-              </Link>
+                <span className="relative z-10">Start a conversation</span>
+                <ArrowUpRight className="relative z-10 h-4 w-4" />
+              </TouchLink>
             </div>
           </section>
         </Reveal>

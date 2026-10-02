@@ -46,7 +46,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
         <div className="pt-10">
           <Link
             href="/projects"
-            className="inline-flex items-center gap-1.5 font-mono text-xs text-faint transition-colors hover:text-ink"
+            className="inline-flex items-center gap-1.5 font-mono text-xs text-faint transition-colors hover:text-accent-ink"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to projects</span>
@@ -90,7 +90,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
             href={project.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink transition-colors duration-200 hover:border-line-strong"
+            className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink transition-colors duration-200 hover:border-accent hover:bg-accent-soft hover:text-accent-ink"
           >
             <Github className="h-4 w-4" />
             <span>Source</span>

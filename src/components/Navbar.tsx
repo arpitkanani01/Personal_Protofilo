@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { personalInfo, navigationLinks } from "@/data/portfolio";
 import { Check, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { TouchLink } from "@/components/TouchLink";
 
 const [firstName, ...restOfName] = personalInfo.name.split(" ");
 const lastName = restOfName.join(" ");
@@ -40,28 +41,29 @@ export function Navbar() {
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-50 w-full border-b bg-canvas transition-shadow duration-300",
-        scrolled ? "border-line shadow-soft" : "border-transparent"
-      )}
-    >
-      {/* Spans the viewport edge to edge, so nothing floats in the middle */}
-      <div className="flex h-16 w-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    /* The bar floats: inset from the top and sides instead of welded to
+       the top edge, so the page keeps moving underneath it. */
+    <header className="sticky top-2 z-50 px-3 sm:top-3 sm:px-4 lg:px-6">
+      <div
+        className={cn(
+          "liquid-bar mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-2 rounded-2xl border border-line px-2.5 transition-shadow duration-300",
+          scrolled ? "shadow-lift" : "shadow-soft"
+        )}
+      >
         <Link
           href="/"
-          className="group flex shrink-0 items-center gap-3"
+          className="group flex shrink-0 items-center gap-2.5 rounded-xl px-1.5 py-1.5 transition-colors hover:bg-surface-2"
           aria-label={`${personalInfo.name} — Home`}
         >
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-ink font-mono text-[11px] font-bold text-white transition-transform duration-300 group-hover:rotate-6">
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-ink font-mono text-[11px] font-bold text-white transition-colors duration-300 group-hover:bg-accent">
             {personalInfo.monogram}
           </span>
-          <span className="flex flex-col">
+          <span className="hidden flex-col sm:flex">
             <span className="font-display text-sm font-bold leading-none tracking-tight text-ink">
               {firstName}{" "}
               <span className="font-light text-faint">{lastName}</span>
             </span>
-            <span className="mt-1 hidden font-mono text-[11px] leading-none text-faint sm:block">
+            <span className="mt-1 font-mono text-[10px] leading-none text-faint">
               {personalInfo.title}
             </span>
           </span>
@@ -69,42 +71,56 @@ export function Navbar() {
 
         <nav
           aria-label="Main Navigation"
-          className="hidden items-center gap-1 rounded-full border border-line bg-surface p-1 shadow-chip md:flex"
+          className="hidden items-center gap-1 rounded-full border border-line bg-surface/70 p-1 md:flex"
         >
           {navigationLinks.map((link) => {
             const isActive = isCurrent(link.href);
 
             return (
-              <Link
+              <TouchLink
                 key={link.href}
                 href={link.href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors duration-200",
+                  "group inline-flex items-center justify-center rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors duration-200",
                   isActive
-                    ? "bg-ink text-white"
-                    : "text-faint hover:bg-surface-2 hover:text-ink"
+                    ? "text-white"
+                    : "text-muted hover:text-accent-ink"
                 )}
               >
-                {link.label}
-              </Link>
+                {/* Liquid layer: hidden until hover, pressed in on click. */}
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute inset-0 rounded-full transition-all duration-200",
+                    isActive
+                      ? "bg-gradient-to-b from-ink to-[#2b2419] shadow-chip"
+                      : "liquid opacity-0 group-hover:opacity-100 group-active:scale-[0.95]"
+                  )}
+                />
+                <span className="relative z-10">{link.label}</span>
+              </TouchLink>
             );
           })}
         </nav>
 
-        <div className="hidden shrink-0 items-center gap-3 md:flex">
-          <Link
+        <div className="hidden shrink-0 items-center gap-2 md:flex">
+          <TouchLink
             href="/contact"
-            className="rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white shadow-accent transition-colors duration-200 hover:bg-accent-ink"
+            className="group inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white shadow-accent transition-colors duration-200 hover:bg-accent-ink"
           >
-            Get in touch
-          </Link>
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 rounded-full bg-gradient-to-b from-white/25 to-transparent transition-opacity duration-200 group-active:opacity-0"
+            />
+            <span className="relative z-10">Get in touch</span>
+          </TouchLink>
         </div>
 
         <button
           type="button"
           onClick={() => setMobileMenuOpen((open) => !open)}
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-line bg-surface text-ink transition-colors hover:border-line-strong md:hidden"
+          className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-xl border border-line bg-surface text-ink transition-colors duration-200 hover:border-accent hover:bg-accent-soft hover:text-accent-ink md:hidden"
           aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
           aria-expanded={mobileMenuOpen}
         >
@@ -114,51 +130,49 @@ export function Navbar() {
             <Menu className="h-4 w-4" />
           )}
         </button>
-      </div>
 
-      {/* Reading progress */}
-      <div
-        className="absolute bottom-0 left-0 h-[2px] w-full bg-transparent"
-        aria-hidden="true"
-      >
+        {/* Reading progress, inside the floating bar */}
         <div
-          className="h-full bg-gradient-to-r from-accent via-[#7b6bf2] to-coral transition-[width] duration-150 ease-out"
-          style={{ width: `${progress * 100}%` }}
-        />
+          className="absolute inset-x-3 bottom-0 h-[2px] overflow-hidden rounded-full bg-line/70"
+          aria-hidden="true"
+        >
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-accent via-[#7b6bf2] to-coral transition-[width] duration-150 ease-out"
+            style={{ width: `${progress * 100}%` }}
+          />
+        </div>
       </div>
 
       {mobileMenuOpen && (
-        <div className="border-b border-line bg-canvas md:hidden">
-          <div className="w-full space-y-1 px-4 pb-4 pt-2 sm:px-6">
-            {navigationLinks.map((link) => {
-              const isActive = isCurrent(link.href);
+        <div className="liquid-bar mx-auto mt-2 w-full max-w-6xl rounded-2xl border border-line p-2 md:hidden">
+          {navigationLinks.map((link) => {
+            const isActive = isCurrent(link.href);
 
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={cn(
-                    "flex items-center justify-between rounded-xl px-3.5 py-3 text-sm font-medium transition-colors",
-                    isActive
-                      ? "bg-ink text-white"
-                      : "text-muted hover:bg-surface-2"
-                  )}
-                >
-                  <span>{link.label}</span>
-                  {isActive && <Check className="h-4 w-4" />}
-                </Link>
-              );
-            })}
+            return (
+              <TouchLink
+                key={link.href}
+                href={link.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className={cn(
+                  "flex items-center justify-between rounded-xl px-3.5 py-3 text-sm font-medium transition-colors duration-200",
+                  isActive
+                    ? "bg-ink text-white"
+                    : "text-muted hover:bg-accent-soft hover:text-accent-ink"
+                )}
+              >
+                <span className="relative z-10">{link.label}</span>
+                {isActive && <Check className="relative z-10 h-4 w-4" />}
+              </TouchLink>
+            );
+          })}
 
-            <Link
-              href="/contact"
-              onClick={() => setMobileMenuOpen(false)}
-              className="mt-1 block rounded-xl bg-accent px-3.5 py-3 text-center text-sm font-semibold text-white"
-            >
-              Get in touch
-            </Link>
-          </div>
+          <TouchLink
+            href="/contact"
+            onClick={() => setMobileMenuOpen(false)}
+            className="mt-1 flex items-center justify-center rounded-xl bg-accent px-3.5 py-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-accent-ink"
+          >
+            <span className="relative z-10">Get in touch</span>
+          </TouchLink>
         </div>
       )}
     </header>

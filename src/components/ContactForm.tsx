@@ -119,7 +119,7 @@ function SubjectSelect({
         className={cn(
           inputClass,
           "flex cursor-pointer items-center justify-between gap-3 text-left",
-          open ? "border-accent bg-white" : "hover:border-line-strong"
+          open ? "border-accent bg-white" : "hover:border-accent hover:bg-surface"
         )}
       >
         <span className="truncate">{selected.label}</span>
@@ -213,7 +213,7 @@ export function ContactForm() {
         <button
           type="button"
           onClick={() => setSubmitted(false)}
-          className="mt-6 cursor-pointer rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-ink"
+          className="mt-6 cursor-pointer rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-ink hover:shadow-accent"
         >
           Send another
         </button>

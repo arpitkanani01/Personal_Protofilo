@@ -91,7 +91,7 @@ export default function ContactPage() {
                   href={personalInfo.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-3.5 py-2 font-mono text-xs font-medium text-ink transition-colors hover:border-line-strong"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-3.5 py-2 font-mono text-xs font-medium text-ink transition-colors hover:border-accent hover:bg-accent-soft hover:text-accent-ink"
                 >
                   <span>GitHub</span>
                   <ArrowUpRight className="h-3 w-3" />
@@ -100,7 +100,7 @@ export default function ContactPage() {
                   href={personalInfo.linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-3.5 py-2 font-mono text-xs font-medium text-ink transition-colors hover:border-line-strong"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-3.5 py-2 font-mono text-xs font-medium text-ink transition-colors hover:border-accent hover:bg-accent-soft hover:text-accent-ink"
                 >
                   <span>LinkedIn</span>
                   <ArrowUpRight className="h-3 w-3" />

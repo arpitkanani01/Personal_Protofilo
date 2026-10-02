@@ -3,7 +3,9 @@ import { services, faqs } from "@/data/portfolio";
 import { PageHeader } from "@/components/PageHeader";
 import { SectionHeader } from "@/components/SectionHeader";
 import { PageBackdrop } from "@/components/PageBackdrop";
+import { ProcessSteps } from "@/components/ProcessSteps";
 import { Reveal } from "@/components/Reveal";
+import { TouchLink } from "@/components/TouchLink";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 
 export const metadata = {
@@ -16,22 +18,22 @@ const workProcess = [
   {
     step: "01",
     title: "Discovery",
-    desc: "Understanding requirements, constraints, and the shape of the problem."
+    copy: "Understanding requirements, constraints, and the shape of the problem."
   },
   {
     step: "02",
     title: "Architecture",
-    desc: "Designing schemas, API contracts, and the technology stack."
+    copy: "Designing schemas, API contracts, and the technology stack."
   },
   {
     step: "03",
     title: "Development",
-    desc: "Clean implementation with regular, visible progress."
+    copy: "Clean implementation with regular, visible progress."
   },
   {
     step: "04",
     title: "Deployment",
-    desc: "Testing, performance work, and a production launch."
+    copy: "Testing, performance work, and a production launch."
   }
 ];
 
@@ -118,22 +120,8 @@ export default function ServicesPage() {
             />
           </Reveal>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {workProcess.map((phase, index) => (
-              <Reveal key={phase.step} delay={index * 70}>
-                <div className="h-full rounded-2xl border border-line bg-warm p-6">
-                  <div className="font-mono text-xs font-semibold text-accent-ink">
-                    {phase.step}
-                  </div>
-                  <h3 className="mt-3 font-display text-base font-semibold tracking-tight text-ink">
-                    {phase.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">
-                    {phase.desc}
-                  </p>
-                </div>
-              </Reveal>
-            ))}
+          <div className="max-w-3xl">
+            <ProcessSteps steps={workProcess} />
           </div>
         </section>
 
@@ -182,13 +170,13 @@ export default function ServicesPage() {
                 </p>
               </div>
 
-              <Link
+              <TouchLink
                 href="/contact"
-                className="inline-flex shrink-0 items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-white shadow-accent transition-colors duration-200 hover:bg-accent-ink"
+                className="btn-primary shrink-0"
               >
-                <span>Get in touch</span>
-                <ArrowUpRight className="h-4 w-4" />
-              </Link>
+                <span className="relative z-10">Get in touch</span>
+                <ArrowUpRight className="relative z-10 h-4 w-4" />
+              </TouchLink>
             </div>
           </section>
         </Reveal>

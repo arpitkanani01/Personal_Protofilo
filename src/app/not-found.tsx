@@ -38,7 +38,7 @@ export default function NotFound() {
 
           <Link
             href="/projects"
-            className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-5 py-3 text-sm font-semibold text-ink transition-colors duration-200 hover:border-line-strong"
+            className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-5 py-3 text-sm font-semibold text-ink transition-colors duration-200 hover:border-accent hover:bg-accent-soft hover:text-accent-ink"
           >
             <span>See the work</span>
             <ArrowRight className="h-4 w-4" />
