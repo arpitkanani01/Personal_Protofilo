@@ -3,16 +3,29 @@ import { cn } from "@/lib/utils";
 interface PageHeaderProps {
   title: string;
   description: string;
+  eyebrow?: string;
   className?: string;
 }
 
-export function PageHeader({ title, description, className }: PageHeaderProps) {
+export function PageHeader({
+  title,
+  description,
+  eyebrow,
+  className
+}: PageHeaderProps) {
   return (
-    <div className={cn("border-b border-[#e4e4e7] pt-8 pb-10", className)}>
-      <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-black mb-3">
+    <div className={cn("relative pb-12 pt-8 sm:pt-14", className)}>
+      {eyebrow && (
+        <p className="mb-3 text-[13px] font-semibold uppercase tracking-[0.08em] text-faint">
+          {eyebrow}
+        </p>
+      )}
+
+      <h1 className="max-w-3xl text-4xl font-semibold text-ink sm:text-5xl md:text-[3.5rem] md:leading-[1.05]">
         {title}
       </h1>
-      <p className="text-sm sm:text-base text-[#71717a] font-mono max-w-2xl">
+
+      <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-muted sm:text-lg">
         {description}
       </p>
     </div>

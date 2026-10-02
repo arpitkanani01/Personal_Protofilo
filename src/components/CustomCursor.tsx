@@ -1,79 +1,178 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import { useEffect, useRef } from "react";
 
+/**
+ * Anything the ring should swell over. Kept in one place so the whole site
+ * gives the same "this is interactive" signal.
+ */
+const INTERACTIVE_SELECTOR = [
+  "a",
+  "button",
+  "input",
+  "textarea",
+  "select",
+  "label",
+  "summary",
+  "[role='button']",
+  "[role='option']",
+  "[role='tab']",
+  "[role='listbox']",
+  "[data-cursor='hover']"
+].join(",");
+
+const HOVER_SCALE = 2;
+const PRESS_SCALE = 0.82;
+const HOVER_PRESS_SCALE = 1.7;
+
+/**
+ * A circular pointer that stands in for the system cursor: a small filled
+ * dot that tracks the pointer almost exactly, and a slower ring that trails
+ * it and swells over interactive elements. The native pointer is hidden via
+ * a `data-custom-cursor` flag on <html>, set here — never in the markup — so
+ * nothing disappears if this script fails to run.
+ *
+ * Position is written straight to the DOM inside one rAF loop, so tracking
+ * never causes a React render.
+ */
 export function CustomCursor() {
-  const [mounted, setMounted] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
-
-  const cursorX = useMotionValue(-100);
-  const cursorY = useMotionValue(-100);
-
-  const springConfig = { damping: 28, stiffness: 450, mass: 0.5 };
-  const smoothX = useSpring(cursorX, springConfig);
-  const smoothY = useSpring(cursorY, springConfig);
+  const dotRef = useRef<HTMLDivElement | null>(null);
+  const ringRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    // Check if device supports fine hover
-    const hasPointer = window.matchMedia("(pointer: fine)").matches;
-    if (!hasPointer) return;
+    const dot = dotRef.current;
+    const ring = ringRef.current;
+    if (!dot || !ring) return;
 
-    setMounted(true);
+    // Only take over the pointer where a real one is being used.
+    if (!window.matchMedia("(pointer: fine)").matches) return;
 
-    const handleMouseMove = (e: MouseEvent) => {
-      cursorX.set(e.clientX);
-      cursorY.set(e.clientY);
-      if (!isVisible) setIsVisible(true);
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    // A factor of 1 means "no easing": the cursor still works, it just stops
+    // being animated for people who asked for less motion.
+    const dotEase = prefersReducedMotion ? 1 : 0.32;
+    const ringEase = prefersReducedMotion ? 1 : 0.16;
+    const scaleEase = prefersReducedMotion ? 1 : 0.2;
+
+    const startX = window.innerWidth / 2;
+    const startY = window.innerHeight / 2;
+
+    let pointerX = startX;
+    let pointerY = startY;
+    let dotX = startX;
+    let dotY = startY;
+    let ringX = startX;
+    let ringY = startY;
+
+    let hovered = false;
+    let pressed = false;
+    let scale = 1;
+    let targetScale = 1;
+    let visible = false;
+    let frame = 0;
+
+    const setVisible = (next: boolean) => {
+      if (visible === next) return;
+      visible = next;
+      const opacity = next ? "1" : "0";
+      dot.style.opacity = opacity;
+      ring.style.opacity = opacity;
     };
 
-    const handleMouseLeave = () => {
-      setIsVisible(false);
+    const applyScale = () => {
+      if (hovered) {
+        targetScale = pressed ? HOVER_PRESS_SCALE : HOVER_SCALE;
+      } else {
+        targetScale = pressed ? PRESS_SCALE : 1;
+      }
     };
 
-    const handleMouseEnter = () => {
-      setIsVisible(true);
+    const paint = () => {
+      dotX += (pointerX - dotX) * dotEase;
+      dotY += (pointerY - dotY) * dotEase;
+      ringX += (pointerX - ringX) * ringEase;
+      ringY += (pointerY - ringY) * ringEase;
+      scale += (targetScale - scale) * scaleEase;
+
+      dot.style.transform = `translate3d(${dotX}px, ${dotY}px, 0) translate(-50%, -50%)`;
+      ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%) scale(${scale})`;
+
+      frame = window.requestAnimationFrame(paint);
     };
 
-    const handleHoverCheck = (e: MouseEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (!target) return;
-      const isInteractive = target.closest("a, button, input, textarea, select, [data-interactive='true']");
-      setIsHovered(!!isInteractive);
+    const handlePointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      setVisible(true);
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
-    window.addEventListener("mouseover", handleHoverCheck);
-    document.addEventListener("mouseleave", handleMouseLeave);
-    document.addEventListener("mouseenter", handleMouseEnter);
+    const handlePointerOver = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+      const target = event.target as Element | null;
+      hovered = Boolean(target?.closest?.(INTERACTIVE_SELECTOR));
+      applyScale();
+    };
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+      pressed = true;
+      applyScale();
+    };
+
+    const handlePointerUp = () => {
+      pressed = false;
+      applyScale();
+    };
+
+    const handleLeave = () => setVisible(false);
+    const handleEnter = () => setVisible(true);
+
+    document.documentElement.dataset.customCursor = "true";
+
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    window.addEventListener("pointerover", handlePointerOver, { passive: true });
+    window.addEventListener("pointerdown", handlePointerDown, { passive: true });
+    window.addEventListener("pointerup", handlePointerUp, { passive: true });
+    window.addEventListener("blur", handleLeave);
+    document.addEventListener("mouseleave", handleLeave);
+    document.addEventListener("mouseenter", handleEnter);
+
+    frame = window.requestAnimationFrame(paint);
 
     return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("mouseover", handleHoverCheck);
-      document.removeEventListener("mouseleave", handleMouseLeave);
-      document.removeEventListener("mouseenter", handleMouseEnter);
-    };
-  }, [cursorX, cursorY, isVisible]);
+      window.cancelAnimationFrame(frame);
+      delete document.documentElement.dataset.customCursor;
 
-  if (!mounted || !isVisible) return null;
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerover", handlePointerOver);
+      window.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("blur", handleLeave);
+      document.removeEventListener("mouseleave", handleLeave);
+      document.removeEventListener("mouseenter", handleEnter);
+    };
+  }, []);
 
   return (
-    <motion.div
-      aria-hidden="true"
-      style={{
-        x: smoothX,
-        y: smoothY,
-        translateX: "-50%",
-        translateY: "-50%",
-      }}
-      animate={{
-        width: isHovered ? 48 : 12,
-        height: isHovered ? 48 : 12,
-        opacity: isVisible ? 1 : 0,
-      }}
-      transition={{ type: "spring", stiffness: 400, damping: 25 }}
-      className="fixed top-0 left-0 rounded-full bg-white pointer-events-none z-[99999] mix-blend-difference hidden md:block"
-    />
+    <>
+      {/* Trailing ring */}
+      <div
+        ref={ringRef}
+        aria-hidden="true"
+        style={{ opacity: 0, willChange: "transform" }}
+        className="pointer-events-none fixed left-0 top-0 z-[9999] hidden h-9 w-9 rounded-full border border-white mix-blend-difference md:block"
+      />
+      {/* Precise dot */}
+      <div
+        ref={dotRef}
+        aria-hidden="true"
+        style={{ opacity: 0, willChange: "transform" }}
+        className="pointer-events-none fixed left-0 top-0 z-[9999] hidden h-1.5 w-1.5 rounded-full bg-white mix-blend-difference md:block"
+      />
+    </>
   );
 }

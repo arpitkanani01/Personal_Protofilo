@@ -1,9 +1,21 @@
 import type { Metadata } from "next";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import { TelemetryBar } from "@/components/TelemetryBar";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CustomCursor } from "@/components/CustomCursor";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap"
+});
+
+const jetbrains = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains",
+  display: "swap"
+});
 
 export const metadata: Metadata = {
   title: "Arpit Kanani | Full Stack & AI/ML Engineer",
@@ -44,23 +56,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="scroll-smooth">
-      <body className="min-h-screen bg-white text-black font-sans antialiased selection:bg-black selection:text-white">
-        {/* Top Operational Telemetry */}
-        <TelemetryBar />
-
-        {/* Global Primary Navigation */}
+    <html
+      lang="en"
+      className={`${inter.variable} ${jetbrains.variable} scroll-smooth`}
+    >
+      <body className="min-h-screen bg-canvas font-sans text-ink antialiased">
         <Navbar />
 
-        {/* Dynamic Viewport Surface */}
-        <main id="main-content" className="min-h-[calc(100vh-14rem)] bg-white text-black">
+        <main id="main-content" className="min-h-screen">
           {children}
         </main>
 
-        {/* Global Monolithic Footer */}
         <Footer />
 
-        {/* Difference Spring Cursor Follower (Desktop only) */}
+        {/* Replaces the system pointer on precise-pointer devices. */}
         <CustomCursor />
       </body>
     </html>

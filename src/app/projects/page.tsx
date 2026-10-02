@@ -9,13 +9,16 @@ export const metadata = {
 
 export default function ProjectsPage() {
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-8 py-10 space-y-10 bg-white text-black">
+    <div className="mx-auto max-w-6xl px-5 py-6 sm:px-8">
       <PageHeader
+        eyebrow="Portfolio"
         title="Projects"
-        description="A directory of web applications, AI systems, and open source projects."
+        description="A directory of web applications, AI systems, and backend infrastructure I've built."
       />
 
-      <ProjectsDirectory initialProjects={projects} />
+      <div className="mt-6">
+        <ProjectsDirectory initialProjects={projects} />
+      </div>
     </div>
   );
 }

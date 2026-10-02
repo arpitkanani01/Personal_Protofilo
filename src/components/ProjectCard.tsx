@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Project } from "@/data/portfolio";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Github } from "lucide-react";
 
 interface ProjectCardProps {
   project: Project;
@@ -8,65 +8,90 @@ interface ProjectCardProps {
 
 export function ProjectCard({ project }: ProjectCardProps) {
   return (
-    <article className="border border-[#e4e4e7] hover:border-black bg-white p-6 transition-colors flex flex-col justify-between">
-      <div>
-        <div className="flex items-center justify-between text-xs font-mono text-[#71717a] mb-2">
-          <span>{project.category}</span>
-          <span>{project.year}</span>
+    <article className="card-quiet group flex flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-soft">
+      {/* Flat black banner with the project name */}
+      <Link
+        href={`/projects/${project.slug}`}
+        aria-label={`${project.title} case study`}
+        className="flex h-32 flex-col justify-between bg-black p-5"
+      >
+        <div className="flex items-center justify-between">
+          <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/75">
+            {project.category}
+          </span>
+          <span className="font-mono text-[11px] font-medium text-white/50">
+            {project.year}
+          </span>
         </div>
 
-        <h3 className="text-xl font-bold text-black tracking-tight mb-2">
+        <span className="font-display text-2xl font-semibold tracking-tight text-white">
           {project.title}
-        </h3>
+        </span>
+      </Link>
 
-        <p className="text-sm text-[#52525b] leading-relaxed mb-4">
-          {project.description}
-        </p>
+      {/* Body */}
+      <div className="flex flex-1 flex-col justify-between p-6">
+        <div>
+          <h3 className="font-display text-lg font-semibold tracking-tight text-ink">
+            {project.subtitle}
+          </h3>
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            {project.description}
+          </p>
+        </div>
 
-        {/* Tech Stack */}
-        <div className="flex flex-wrap gap-1.5 mb-6">
-          {project.techStack.map((tech) => (
+        <div className="mt-5 flex flex-wrap gap-1.5">
+          {project.techStack.slice(0, 4).map((tech) => (
             <span
               key={tech}
-              className="px-2 py-0.5 bg-[#f4f4f5] text-[11px] font-mono text-black"
+              className="rounded-lg border border-line bg-surface-2 px-2.5 py-1 font-mono text-[11px] font-medium text-muted"
             >
               {tech}
             </span>
           ))}
+          {project.techStack.length > 4 && (
+            <span className="rounded-lg border border-line bg-surface-2 px-2.5 py-1 font-mono text-[11px] font-medium text-faint">
+              +{project.techStack.length - 4}
+            </span>
+          )}
         </div>
-      </div>
 
-      {/* Links */}
-      <div className="flex items-center gap-4 pt-4 border-t border-[#e4e4e7] text-xs font-mono">
-        <Link
-          href={`/projects/${project.slug}`}
-          className="text-black font-semibold hover:underline inline-flex items-center gap-1"
-        >
-          <span>Case Study</span>
-          <span>→</span>
-        </Link>
-
-        {project.liveUrl && (
-          <a
-            href={project.liveUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[#71717a] hover:text-black inline-flex items-center gap-0.5"
+        <div className="mt-6 flex items-center justify-between border-t border-line pt-5">
+          <Link
+            href={`/projects/${project.slug}`}
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink transition-colors group-hover:text-accent"
           >
-            <span>Live Demo</span>
-            <ArrowUpRight className="w-3 h-3" />
-          </a>
-        )}
+            <span>Case study</span>
+            <span className="transition-transform duration-300 group-hover:translate-x-1">
+              →
+            </span>
+          </Link>
 
-        <a
-          href={project.githubUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-[#71717a] hover:text-black inline-flex items-center gap-0.5"
-        >
-          <span>GitHub</span>
-          <ArrowUpRight className="w-3 h-3" />
-        </a>
+          <div className="flex items-center gap-1">
+            {project.liveUrl && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${project.title} live demo`}
+                className="inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-medium text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+              >
+                <span>Live</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            )}
+            <a
+              href={project.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${project.title} on GitHub`}
+              className="inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-medium text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+            >
+              <Github className="h-3.5 w-3.5" />
+              <span>Code</span>
+            </a>
+          </div>
+        </div>
       </div>
     </article>
   );

@@ -5,88 +5,116 @@ import { Mail, Phone, MapPin, MessageSquare, ArrowUpRight } from "lucide-react";
 
 export const metadata = {
   title: "Contact | Arpit Kanani — Full Stack & AI/ML Engineer",
-  description: "Get in touch with Arpit Kanani for projects, contracts, or engineering inquiries."
+  description:
+    "Get in touch with Arpit Kanani for projects, contracts, or engineering inquiries."
 };
 
 export default function ContactPage() {
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-8 py-10 space-y-12 bg-white text-black">
+    <div className="mx-auto max-w-5xl px-5 py-6 sm:px-8">
       <PageHeader
-        title="Contact"
-        description="Let's connect. I am available for freelance projects and engineering roles."
+        eyebrow="Contact"
+        title="Let's build something."
+        description="Available for freelance projects, contracts, and full-time roles. I reply within 24 hours."
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-        {/* Left Side: Contact Information */}
-        <div className="md:col-span-5 space-y-6">
-          <div className="border border-[#e4e4e7] p-6 space-y-4 bg-[#fafafa]">
-            <h2 className="text-sm font-bold font-mono text-black uppercase tracking-wider border-b border-[#e4e4e7] pb-2">
-              Direct Contact
+      <div className="mt-6 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+        {/* Left */}
+        <div className="space-y-5 lg:col-span-5">
+          <div className="rounded-3xl border border-line bg-surface p-6 shadow-soft">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-faint">
+              Direct contact
             </h2>
 
-            <div className="space-y-4 text-xs font-mono">
-              <div className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-black shrink-0" />
-                <a href={`mailto:${personalInfo.email}`} className="text-black hover:underline font-semibold">
-                  {personalInfo.email}
-                </a>
-              </div>
+            <div className="mt-5 space-y-4">
+              <a
+                href={`mailto:${personalInfo.email}`}
+                className="group flex items-center gap-3 rounded-xl border border-line bg-surface-2 p-3.5 transition-colors hover:border-accent"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-soft text-accent">
+                  <Mail className="h-4 w-4" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[11px] font-medium text-faint">
+                    Email
+                  </span>
+                  <span className="block truncate text-sm font-medium text-ink">
+                    {personalInfo.email}
+                  </span>
+                </span>
+              </a>
 
-              <div className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-black shrink-0" />
-                <a href={personalInfo.whatsappUrl} target="_blank" rel="noopener noreferrer" className="text-black hover:underline">
-                  {personalInfo.phone}
-                </a>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <MapPin className="w-4 h-4 text-black shrink-0" />
-                <span className="text-[#52525b]">{personalInfo.location}</span>
-              </div>
-            </div>
-
-            <div className="pt-2">
               <a
                 href={personalInfo.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-2 px-3 bg-black text-white text-xs font-mono text-center block font-semibold hover:bg-[#27272a] transition-colors"
+                className="group flex items-center gap-3 rounded-xl border border-line bg-surface-2 p-3.5 transition-colors hover:border-accent"
               >
-                Chat on WhatsApp
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-soft text-accent">
+                  <Phone className="h-4 w-4" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[11px] font-medium text-faint">
+                    Phone / WhatsApp
+                  </span>
+                  <span className="block text-sm font-medium text-ink">
+                    {personalInfo.phone}
+                  </span>
+                </span>
               </a>
+
+              <div className="flex items-center gap-3 rounded-xl border border-line bg-surface-2 p-3.5">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-soft text-accent">
+                  <MapPin className="h-4 w-4" />
+                </span>
+                <span>
+                  <span className="block text-[11px] font-medium text-faint">
+                    Based in
+                  </span>
+                  <span className="block text-sm font-medium text-ink">
+                    {personalInfo.location}
+                  </span>
+                </span>
+              </div>
             </div>
+
+            <a
+              href={personalInfo.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-accent py-3 text-[15px] font-medium text-white transition-colors duration-200 hover:bg-accent-ink"
+            >
+              <MessageSquare className="h-4 w-4" />
+              <span>Chat on WhatsApp</span>
+            </a>
           </div>
 
-          {/* Social Profiles */}
-          <div className="border border-[#e4e4e7] p-6 space-y-3 bg-[#fafafa]">
-            <h3 className="text-xs font-bold font-mono text-black uppercase tracking-wider">
+          <div className="rounded-3xl border border-line bg-surface p-6 shadow-soft">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-faint">
               Profiles
             </h3>
-            <div className="flex gap-4 text-xs font-mono">
-              <a
-                href={personalInfo.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-black hover:underline inline-flex items-center gap-1 font-semibold"
-              >
-                <span>GitHub</span>
-                <ArrowUpRight className="w-3 h-3" />
-              </a>
-              <a
-                href={personalInfo.linkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-black hover:underline inline-flex items-center gap-1 font-semibold"
-              >
-                <span>LinkedIn</span>
-                <ArrowUpRight className="w-3 h-3" />
-              </a>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {[
+                { label: "GitHub", href: personalInfo.githubUrl },
+                { label: "LinkedIn", href: personalInfo.linkedinUrl }
+              ].map((s) => (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
+                >
+                  {s.label}
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+              ))}
             </div>
           </div>
         </div>
 
-        {/* Right Side: Simple Form */}
-        <div className="md:col-span-7">
+        {/* Right */}
+        <div className="lg:col-span-7">
           <ContactForm />
         </div>
       </div>

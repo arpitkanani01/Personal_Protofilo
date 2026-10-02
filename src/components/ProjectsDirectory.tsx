@@ -3,17 +3,20 @@
 import { useState, useMemo } from "react";
 import { Project } from "@/types";
 import { ProjectCard } from "@/components/ProjectCard";
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface ProjectsDirectoryProps {
   initialProjects: Project[];
 }
 
-export function ProjectsDirectory({ initialProjects }: ProjectsDirectoryProps) {
+const categories = ["All", "Full Stack", "AI/ML", "Backend"];
+
+export function ProjectsDirectory({
+  initialProjects
+}: ProjectsDirectoryProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
-
-  const categories = ["All", "Full Stack", "AI/ML", "Backend & Systems"];
 
   const filteredProjects = useMemo(() => {
     return initialProjects.filter((project) => {
@@ -33,10 +36,13 @@ export function ProjectsDirectory({ initialProjects }: ProjectsDirectoryProps) {
 
   return (
     <div className="space-y-8">
-      {/* Controls Bar: Search & Category Filter */}
-      <div className="border border-[#e4e4e7] bg-[#fafafa] p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
-        {/* Category Pills */}
-        <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Project Categories">
+      {/* Toolbar */}
+      <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-3 shadow-soft md:flex-row md:items-center md:justify-between">
+        <div
+          className="flex flex-wrap items-center gap-1 rounded-full bg-surface-2 p-1"
+          role="tablist"
+          aria-label="Project categories"
+        >
           {categories.map((category) => {
             const isSelected = selectedCategory === category;
             return (
@@ -46,11 +52,12 @@ export function ProjectsDirectory({ initialProjects }: ProjectsDirectoryProps) {
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => setSelectedCategory(category)}
-                className={`px-3 py-1.5 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer ${
+                className={cn(
+                  "cursor-pointer rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors duration-200",
                   isSelected
-                    ? "bg-black text-white font-semibold"
-                    : "bg-[#f4f4f5] text-[#52525b] hover:text-black border border-[#e4e4e7]"
-                }`}
+                    ? "bg-surface text-ink shadow-elevation-1"
+                    : "text-faint hover:text-ink"
+                )}
               >
                 {category}
               </button>
@@ -58,52 +65,61 @@ export function ProjectsDirectory({ initialProjects }: ProjectsDirectoryProps) {
           })}
         </div>
 
-        {/* Search Bar Input */}
-        <div className="relative min-w-[260px]">
+        <div className="relative md:w-72">
           <label htmlFor="project-search" className="sr-only">
             Search projects by keyword or tech stack
           </label>
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#71717a]" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
           <input
             id="project-search"
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search stack (e.g. Next.js, PyTorch)..."
-            className="w-full bg-white border border-[#d4d4d8] focus:border-black text-black text-xs font-mono pl-9 pr-3 py-2 placeholder:text-[#a1a1aa] outline-none transition-colors"
+            placeholder="Search tech, e.g. PyTorch"
+            className="w-full rounded-xl border border-line bg-surface-2 py-2.5 pl-10 pr-9 text-sm text-ink outline-none transition-colors placeholder:text-faint focus:border-accent focus:bg-white"
           />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              aria-label="Clear search"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-md p-1 text-faint transition-colors hover:text-ink"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Results Telemetry Count */}
-      <div className="flex items-center justify-between text-xs font-mono text-[#71717a] px-1">
-        <div>
-          SHOWING: <span className="text-black font-bold tabular-nums">{filteredProjects.length}</span> OF{" "}
-          <span className="text-black tabular-nums">{initialProjects.length}</span> PROJECTS
-        </div>
-        {searchQuery && (
-          <button
-            type="button"
-            onClick={() => setSearchQuery("")}
-            className="text-black hover:underline cursor-pointer font-medium"
-          >
-            Clear Filter
-          </button>
-        )}
-      </div>
+      <p className="text-sm text-muted">
+        Showing{" "}
+        <span className="font-semibold tabular-nums text-ink">
+          {filteredProjects.length}
+        </span>{" "}
+        of{" "}
+        <span className="tabular-nums text-ink">
+          {initialProjects.length}
+        </span>{" "}
+        projects
+      </p>
 
-      {/* Projects Grid */}
       {filteredProjects.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {filteredProjects.map((project) => (
             <ProjectCard key={project.slug} project={project} />
           ))}
         </div>
       ) : (
-        <div className="border border-[#e4e4e7] bg-[#fafafa] p-12 text-center space-y-3">
-          <div className="text-sm font-mono text-black font-semibold">No projects found matching criteria</div>
-          <p className="text-xs font-mono text-[#71717a]">
-            Try adjusting your search query or selecting a different category filter.
+        <div className="rounded-3xl border border-dashed border-line-strong bg-surface p-14 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+            <Search className="h-5 w-5" />
+          </div>
+          <h3 className="mt-4 font-display text-lg font-semibold text-ink">
+            No projects match your filters
+          </h3>
+          <p className="mx-auto mt-2 max-w-sm text-sm text-muted">
+            Try a different keyword or reset the category filter to see
+            everything.
           </p>
           <button
             type="button"
@@ -111,9 +127,9 @@ export function ProjectsDirectory({ initialProjects }: ProjectsDirectoryProps) {
               setSelectedCategory("All");
               setSearchQuery("");
             }}
-            className="px-4 py-2 bg-black text-white text-xs font-mono uppercase tracking-wider font-semibold cursor-pointer"
+            className="mt-6 cursor-pointer rounded-full bg-accent px-5 py-2.5 text-[15px] font-medium text-white transition-colors hover:bg-accent-ink"
           >
-            Reset Filters
+            Reset filters
           </button>
         </div>
       )}
