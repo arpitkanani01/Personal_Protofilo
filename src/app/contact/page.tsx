@@ -1,93 +1,119 @@
 import { personalInfo } from "@/data/portfolio";
 import { PageHeader } from "@/components/PageHeader";
 import { ContactForm } from "@/components/ContactForm";
-import { Mail, Phone, MapPin, MessageSquare, ArrowUpRight } from "lucide-react";
+import {
+  ArrowUpRight,
+  Mail,
+  MapPin,
+  MessageSquare,
+  Phone
+} from "lucide-react";
 
 export const metadata = {
   title: "Contact | Arpit Kanani — Full Stack & AI/ML Engineer",
-  description: "Get in touch with Arpit Kanani for projects, contracts, or engineering inquiries."
+  description:
+    "Get in touch with Arpit Kanani for projects, contracts, or engineering inquiries."
 };
 
 export default function ContactPage() {
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-8 py-10 space-y-12 bg-white text-black">
-      <PageHeader
-        title="Contact"
-        description="Let's connect. I am available for freelance projects and engineering roles."
+    <div className="relative overflow-hidden">
+      <div
+        className="pointer-events-none absolute -left-24 top-24 h-80 w-80 rounded-full bg-accent/15 blur-3xl animate-float"
+        aria-hidden="true"
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-        {/* Left Side: Contact Information */}
-        <div className="md:col-span-5 space-y-6">
-          <div className="border border-[#e4e4e7] p-6 space-y-4 bg-[#fafafa]">
-            <h2 className="text-sm font-bold font-mono text-black uppercase tracking-wider border-b border-[#e4e4e7] pb-2">
-              Direct Contact
-            </h2>
+      <div className="relative mx-auto max-w-5xl px-4 pb-16 sm:px-8">
+        <PageHeader
+          eyebrow="Contact"
+          title="Let's build something."
+          description="Available for freelance projects, contracts, and full-time roles. I reply within 24 hours."
+        />
 
-            <div className="space-y-4 text-xs font-mono">
-              <div className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-black shrink-0" />
-                <a href={`mailto:${personalInfo.email}`} className="text-black hover:underline font-semibold">
-                  {personalInfo.email}
+        <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-12">
+          {/* Details */}
+          <div className="space-y-6 md:col-span-5">
+            <div className="rounded-3xl border border-line bg-surface p-6 shadow-soft">
+              <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-faint">
+                Direct contact
+              </h2>
+
+              <div className="mt-5 space-y-4 text-sm">
+                <a
+                  href={`mailto:${personalInfo.email}`}
+                  className="flex items-center gap-3 text-ink transition-colors hover:text-accent"
+                >
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent-soft">
+                    <Mail className="h-4 w-4 text-accent-ink" />
+                  </span>
+                  <span className="font-mono text-xs">{personalInfo.email}</span>
                 </a>
-              </div>
 
-              <div className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-black shrink-0" />
-                <a href={personalInfo.whatsappUrl} target="_blank" rel="noopener noreferrer" className="text-black hover:underline">
-                  {personalInfo.phone}
+                <a
+                  href={personalInfo.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 text-ink transition-colors hover:text-accent"
+                >
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent-soft">
+                    <Phone className="h-4 w-4 text-accent-ink" />
+                  </span>
+                  <span className="font-mono text-xs">{personalInfo.phone}</span>
                 </a>
+
+                <div className="flex items-center gap-3 text-muted">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-warm">
+                    <MapPin className="h-4 w-4 text-ink" />
+                  </span>
+                  <span className="font-mono text-xs">
+                    {personalInfo.location}
+                  </span>
+                </div>
               </div>
 
-              <div className="flex items-center gap-2.5">
-                <MapPin className="w-4 h-4 text-black shrink-0" />
-                <span className="text-[#52525b]">{personalInfo.location}</span>
-              </div>
-            </div>
-
-            <div className="pt-2">
               <a
                 href={personalInfo.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-2 px-3 bg-black text-white text-xs font-mono text-center block font-semibold hover:bg-[#27272a] transition-colors"
+                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-4 py-3 text-sm font-semibold text-white shadow-accent transition-colors duration-200 hover:bg-accent-ink"
               >
-                Chat on WhatsApp
+                <MessageSquare className="h-4 w-4" />
+                <span>Chat on WhatsApp</span>
               </a>
+            </div>
+
+            <div className="rounded-3xl border border-line bg-surface p-6 shadow-soft">
+              <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-faint">
+                Profiles
+              </h2>
+
+              <div className="mt-4 flex flex-wrap gap-2">
+                <a
+                  href={personalInfo.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-3.5 py-2 font-mono text-xs font-medium text-ink transition-colors hover:border-line-strong"
+                >
+                  <span>GitHub</span>
+                  <ArrowUpRight className="h-3 w-3" />
+                </a>
+                <a
+                  href={personalInfo.linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-3.5 py-2 font-mono text-xs font-medium text-ink transition-colors hover:border-line-strong"
+                >
+                  <span>LinkedIn</span>
+                  <ArrowUpRight className="h-3 w-3" />
+                </a>
+              </div>
             </div>
           </div>
 
-          {/* Social Profiles */}
-          <div className="border border-[#e4e4e7] p-6 space-y-3 bg-[#fafafa]">
-            <h3 className="text-xs font-bold font-mono text-black uppercase tracking-wider">
-              Profiles
-            </h3>
-            <div className="flex gap-4 text-xs font-mono">
-              <a
-                href={personalInfo.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-black hover:underline inline-flex items-center gap-1 font-semibold"
-              >
-                <span>GitHub</span>
-                <ArrowUpRight className="w-3 h-3" />
-              </a>
-              <a
-                href={personalInfo.linkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-black hover:underline inline-flex items-center gap-1 font-semibold"
-              >
-                <span>LinkedIn</span>
-                <ArrowUpRight className="w-3 h-3" />
-              </a>
-            </div>
+          {/* Form */}
+          <div className="md:col-span-7">
+            <ContactForm />
           </div>
-        </div>
-
-        {/* Right Side: Simple Form */}
-        <div className="md:col-span-7">
-          <ContactForm />
         </div>
       </div>
     </div>

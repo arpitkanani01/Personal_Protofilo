@@ -1,30 +1,49 @@
 import Link from "next/link";
-import { ArrowLeft, Terminal } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-8 py-32 text-center space-y-6 bg-white text-black">
-      <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#f4f4f5] border border-[#e4e4e7] text-xs font-mono text-[#52525b] uppercase">
-        <Terminal className="w-3.5 h-3.5 text-black" />
-        <span className="font-semibold text-black">404 // NULL_POINTER_EXCEPTION</span>
-      </div>
+    <div className="relative flex min-h-[70vh] items-center justify-center overflow-hidden px-4 py-20">
+      <div
+        className="pointer-events-none absolute inset-0 bg-grid opacity-60 [mask-image:radial-gradient(ellipse_at_center,#000,transparent_72%)]"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute top-1/4 h-72 w-72 rounded-full bg-accent/20 blur-3xl animate-float"
+        aria-hidden="true"
+      />
 
-      <h1 className="text-4xl sm:text-6xl font-bold font-sans tracking-tight text-black">
-        Coordinate Not Found
-      </h1>
+      <div className="relative max-w-lg text-center">
+        <span className="text-gradient font-display text-6xl font-bold tracking-tight sm:text-7xl">
+          404
+        </span>
 
-      <p className="text-sm sm:text-base font-mono text-[#52525b] max-w-md mx-auto leading-relaxed">
-        The requested system route does not exist in the navigation registry or has been re-indexed.
-      </p>
+        <h1 className="mt-6 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+          This page took a wrong turn
+        </h1>
 
-      <div className="pt-4">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 px-6 py-3 bg-black text-white text-xs font-mono uppercase tracking-wider font-semibold hover:bg-[#27272a] transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Return to Root Node</span>
-        </Link>
+        <p className="mx-auto mt-3 max-w-sm text-base leading-relaxed text-muted">
+          The link you followed doesn&apos;t exist here. Let&apos;s get you back
+          to something real.
+        </p>
+
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-white shadow-accent transition-colors duration-200 hover:bg-accent-ink"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span>Back home</span>
+          </Link>
+
+          <Link
+            href="/projects"
+            className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-5 py-3 text-sm font-semibold text-ink transition-colors duration-200 hover:border-line-strong"
+          >
+            <span>See the work</span>
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
       </div>
     </div>
   );

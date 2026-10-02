@@ -6,120 +6,129 @@ import { ArrowRight } from "lucide-react";
 
 export const metadata = {
   title: "About | Arpit Kanani — Full Stack & AI/ML Engineer",
-  description: "About Arpit Kanani: background, technical stack, and experience."
+  description:
+    "About Arpit Kanani: background, technical stack, and software development experience."
 };
+
+const skillGroups = [
+  { label: "Frontend", items: skills.frontend },
+  { label: "Backend & APIs", items: skills.backend },
+  { label: "Databases", items: skills.databases },
+  { label: "AI / ML & Agents", items: skills.aiml },
+  { label: "Tools & DevOps", items: skills.tools }
+];
 
 export default function AboutPage() {
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-8 py-10 space-y-16 bg-white text-black">
-      <PageHeader
-        title="About Me"
-        description="Background, technical skills, and software development experience."
+    <div className="relative overflow-hidden">
+      <div
+        className="pointer-events-none absolute -left-32 top-10 h-80 w-80 rounded-full bg-accent/15 blur-3xl animate-float"
+        aria-hidden="true"
       />
 
-      {/* Bio Section */}
-      <section className="space-y-4">
-        <h2 className="text-xl sm:text-2xl font-bold text-black tracking-tight">
-          Engineering reliable web applications and AI systems.
-        </h2>
-        <p className="text-sm sm:text-base text-[#52525b] leading-relaxed">
-          {personalInfo.bio}
-        </p>
-        <p className="text-sm sm:text-base text-[#52525b] leading-relaxed">
-          {personalInfo.aboutShort}
-        </p>
-      </section>
+      <div className="relative mx-auto max-w-5xl px-4 pb-16 sm:px-8">
+        <PageHeader
+          eyebrow="About"
+          title="About me"
+          description={personalInfo.title + " based in " + personalInfo.location + "."}
+        />
 
-      {/* Tech Stack */}
-      <section>
-        <SectionHeader title="Technical Stack" />
+        {/* Narrative */}
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+            Engineering reliable web applications{" "}
+            <span className="text-gradient">and AI systems.</span>
+          </h2>
+          <p className="text-base leading-relaxed text-muted">
+            {personalInfo.bio}
+          </p>
+          <p className="text-base leading-relaxed text-muted">
+            {personalInfo.aboutShort}
+          </p>
+        </section>
 
-        <div className="space-y-6">
+        {/* Technical stack */}
+        <section className="mt-20">
+          <SectionHeader
+            eyebrow="Toolkit"
+            title="Technical stack"
+            description="The tools I reach for across the stack, from interface to inference."
+          />
+
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {skillGroups.map((group) => (
+              <div
+                key={group.label}
+                className="card-quiet rounded-2xl border border-line bg-surface p-6 shadow-soft"
+              >
+                <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-faint">
+                  {group.label}
+                </h3>
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  {group.items.map((item) => (
+                    <span
+                      key={item}
+                      className="rounded-lg border border-line bg-surface-2 px-2.5 py-1 font-mono text-[11px] font-medium text-muted"
+                    >
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Experience */}
+        <section className="mt-20">
+          <SectionHeader
+            eyebrow="Trajectory"
+            title="Experience"
+            description="Where I have been building, and what I shipped there."
+          />
+
+          <ol className="relative space-y-8 border-l border-line pl-6 sm:pl-8">
+            {experience.map((item) => (
+              <li key={item.period} className="relative">
+                <span
+                  className="absolute -left-[31px] top-1.5 h-2.5 w-2.5 rounded-full bg-accent ring-4 ring-canvas sm:-left-[39px]"
+                  aria-hidden="true"
+                />
+                <div className="font-mono text-xs text-faint">{item.period}</div>
+                <h3 className="mt-1.5 font-display text-lg font-semibold tracking-tight text-ink">
+                  {item.role}
+                </h3>
+                <div className="mt-1 font-mono text-xs text-muted">
+                  {item.company} · {item.location}
+                </div>
+                <p className="mt-2.5 text-sm leading-relaxed text-muted">
+                  {item.description}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* CTA */}
+        <section className="mt-20 flex flex-col items-start justify-between gap-5 rounded-3xl border border-line bg-surface p-8 shadow-soft sm:flex-row sm:items-center">
           <div>
-            <h3 className="text-xs font-mono text-[#71717a] uppercase mb-2">Frontend</h3>
-            <div className="flex flex-wrap gap-2">
-              {skills.frontend.map((s) => (
-                <span key={s} className="px-3 py-1 bg-[#f4f4f5] text-xs font-mono text-black">
-                  {s}
-                </span>
-              ))}
-            </div>
+            <h2 className="font-display text-xl font-bold tracking-tight text-ink">
+              Interested in working together?
+            </h2>
+            <p className="mt-1.5 text-sm text-muted">
+              I reply to every enquiry within 24 hours.
+            </p>
           </div>
 
-          <div>
-            <h3 className="text-xs font-mono text-[#71717a] uppercase mb-2">Backend & APIs</h3>
-            <div className="flex flex-wrap gap-2">
-              {skills.backend.map((s) => (
-                <span key={s} className="px-3 py-1 bg-[#f4f4f5] text-xs font-mono text-black">
-                  {s}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <h3 className="text-xs font-mono text-[#71717a] uppercase mb-2">Databases</h3>
-            <div className="flex flex-wrap gap-2">
-              {skills.databases.map((s) => (
-                <span key={s} className="px-3 py-1 bg-[#f4f4f5] text-xs font-mono text-black">
-                  {s}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <h3 className="text-xs font-mono text-[#71717a] uppercase mb-2">AI / ML & Agents</h3>
-            <div className="flex flex-wrap gap-2">
-              {skills.aiml.map((s) => (
-                <span key={s} className="px-3 py-1 bg-[#f4f4f5] text-xs font-mono text-black">
-                  {s}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <h3 className="text-xs font-mono text-[#71717a] uppercase mb-2">Tools & DevOps</h3>
-            <div className="flex flex-wrap gap-2">
-              {skills.tools.map((s) => (
-                <span key={s} className="px-3 py-1 bg-[#f4f4f5] text-xs font-mono text-black">
-                  {s}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Experience Timeline */}
-      <section>
-        <SectionHeader title="Experience" />
-
-        <div className="space-y-6 border-l border-[#e4e4e7] pl-4 sm:pl-6 ml-2">
-          {experience.map((exp, idx) => (
-            <div key={idx} className="space-y-1 relative">
-              <div className="absolute -left-[21px] sm:-left-[29px] top-1.5 w-2 h-2 bg-black rounded-full" />
-              <div className="text-xs font-mono text-[#71717a]">{exp.period}</div>
-              <h3 className="text-base font-bold text-black">{exp.role}</h3>
-              <div className="text-xs font-mono text-[#52525b]">{exp.company} • {exp.location}</div>
-              <p className="text-xs sm:text-sm text-[#52525b] pt-1">{exp.description}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Direct Contact Link */}
-      <section className="pt-6 border-t border-[#e4e4e7] flex items-center justify-between">
-        <span className="text-xs font-mono text-[#71717a]">Interested in collaborating?</span>
-        <Link
-          href="/contact"
-          className="text-xs font-mono font-semibold text-black hover:underline flex items-center gap-1"
-        >
-          <span>Get in Touch</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
-      </section>
+          <Link
+            href="/contact"
+            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-white shadow-accent transition-colors duration-200 hover:bg-accent-ink"
+          >
+            <span>Get in touch</span>
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </section>
+      </div>
     </div>
   );
 }

@@ -1,15 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Send, CheckCircle2, ChevronDown, Check } from "lucide-react";
+import { Check, CheckCircle2, ChevronDown, Send } from "lucide-react";
 import { personalInfo } from "@/data/portfolio";
 import { cn } from "@/lib/utils";
 
 const inputClass =
-  "w-full bg-[#fafafa] border border-[#d4d4d8] focus:border-black text-black text-xs font-mono px-3 py-2 outline-none transition-colors";
+  "w-full rounded-xl border border-line bg-surface-2 px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-faint focus:border-accent focus:bg-white";
 
-const labelClass =
-  "block text-xs font-mono text-black font-semibold mb-1";
+const labelClass = "mb-2 block text-sm font-medium text-ink";
 
 const SUBJECTS = [
   { value: "Full Stack Web App", label: "Full Stack Web Development" },
@@ -120,13 +119,13 @@ function SubjectSelect({
         className={cn(
           inputClass,
           "flex cursor-pointer items-center justify-between gap-3 text-left",
-          open ? "border-black bg-white" : "hover:border-black"
+          open ? "border-accent bg-white" : "hover:border-line-strong"
         )}
       >
         <span className="truncate">{selected.label}</span>
         <ChevronDown
           className={cn(
-            "w-3.5 h-3.5 shrink-0 text-[#71717a] transition-transform duration-200",
+            "h-4 w-4 shrink-0 text-muted transition-transform duration-200",
             open && "rotate-180"
           )}
         />
@@ -137,7 +136,7 @@ function SubjectSelect({
           id="contact-subject-options"
           role="listbox"
           aria-labelledby="contact-subject"
-          className="absolute z-30 mt-1 w-full border border-[#e4e4e7] bg-white py-1"
+          className="absolute z-30 mt-2 w-full overflow-hidden rounded-xl border border-line bg-white p-1 shadow-lift"
         >
           {SUBJECTS.map((option, index) => {
             const isSelected = option.value === value;
@@ -151,13 +150,13 @@ function SubjectSelect({
                 onMouseEnter={() => setHighlighted(index)}
                 onClick={() => commit(index)}
                 className={cn(
-                  "flex cursor-pointer items-center justify-between gap-3 px-3 py-2 text-xs font-mono transition-colors",
-                  isSelected ? "font-semibold text-black" : "text-[#52525b]",
-                  isHighlighted && "bg-[#f4f4f5] text-black"
+                  "flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3.5 py-2.5 text-sm transition-colors",
+                  isSelected ? "font-semibold text-ink" : "text-muted",
+                  isHighlighted && "bg-accent-soft text-accent-ink"
                 )}
               >
                 <span>{option.label}</span>
-                {isSelected && <Check className="w-3.5 h-3.5 shrink-0 text-black" />}
+                {isSelected && <Check className="h-4 w-4 shrink-0 text-accent" />}
               </li>
             );
           })}
@@ -200,60 +199,69 @@ export function ContactForm() {
 
   if (submitted) {
     return (
-      <div className="border border-black bg-white p-8 text-center space-y-3">
-        <CheckCircle2 className="w-8 h-8 text-black mx-auto" />
-        <h3 className="text-lg font-bold text-black">Message Prepared</h3>
-        <p className="text-xs text-[#52525b]">
-          A direct email draft has been generated for {personalInfo.email}. I
-          will reply within 24 hours.
+      <div className="rounded-3xl border border-line bg-surface p-10 text-center shadow-soft">
+        <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-accent-soft">
+          <CheckCircle2 className="h-6 w-6 text-accent-ink" />
+        </div>
+        <h3 className="mt-5 font-display text-xl font-semibold tracking-tight text-ink">
+          Your message is ready
+        </h3>
+        <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
+          An email draft to {personalInfo.email} has been opened. I usually
+          reply within 24 hours.
         </p>
         <button
           type="button"
           onClick={() => setSubmitted(false)}
-          className="px-4 py-2 bg-black text-white text-xs font-mono font-semibold cursor-pointer hover:bg-[#27272a] transition-colors"
+          className="mt-6 cursor-pointer rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-ink"
         >
-          Send Another
+          Send another
         </button>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="border border-[#e4e4e7] p-6 space-y-4 bg-white">
-      <div>
-        <label htmlFor="contact-name" className={labelClass}>
-          Your Name
-        </label>
-        <input
-          id="contact-name"
-          type="text"
-          required
-          value={formData.name}
-          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-          placeholder="Name"
-          className={inputClass}
-        />
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-5 rounded-3xl border border-line bg-surface p-6 shadow-soft sm:p-8"
+    >
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label htmlFor="contact-name" className={labelClass}>
+            Your name
+          </label>
+          <input
+            id="contact-name"
+            type="text"
+            required
+            value={formData.name}
+            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+            placeholder="Jane Doe"
+            className={inputClass}
+          />
+        </div>
+
+        <div>
+          <label htmlFor="contact-email" className={labelClass}>
+            Email
+          </label>
+          <input
+            id="contact-email"
+            type="email"
+            required
+            value={formData.email}
+            onChange={(e) =>
+              setFormData({ ...formData, email: e.target.value })
+            }
+            placeholder="you@company.com"
+            className={inputClass}
+          />
+        </div>
       </div>
 
       <div>
-        <label htmlFor="contact-email" className={labelClass}>
-          Email Address
-        </label>
-        <input
-          id="contact-email"
-          type="email"
-          required
-          value={formData.email}
-          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-          placeholder="email@example.com"
-          className={inputClass}
-        />
-      </div>
-
-      <div>
-        <label htmlFor="contact-subject" className={labelClass}>
-          Subject / Service
-        </label>
+        <span className={labelClass}>What do you need?</span>
         <SubjectSelect
           value={formData.subject}
           onChange={(subject) => setFormData({ ...formData, subject })}
@@ -262,17 +270,17 @@ export function ContactForm() {
 
       <div>
         <label htmlFor="contact-message" className={labelClass}>
-          Message
+          Project details
         </label>
         <textarea
           id="contact-message"
           required
-          rows={4}
+          rows={5}
           value={formData.message}
           onChange={(e) =>
             setFormData({ ...formData, message: e.target.value })
           }
-          placeholder="Tell me about your project or inquiry..."
+          placeholder="Tell me about your project, goals, and timeline…"
           className={`${inputClass} resize-y`}
         />
       </div>
@@ -280,10 +288,10 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={loading}
-        className="w-full py-2.5 bg-black text-white font-mono text-xs font-bold hover:bg-[#27272a] transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-accent py-3.5 text-sm font-semibold text-white shadow-accent transition-colors duration-200 hover:bg-accent-ink disabled:opacity-50"
       >
-        <Send className="w-3.5 h-3.5" />
-        <span>{loading ? "Sending..." : "Send Message"}</span>
+        <Send className="h-4 w-4" />
+        <span>{loading ? "Preparing…" : "Send message"}</span>
       </button>
     </form>
   );

@@ -1,24 +1,24 @@
 # Arpit Kanani — Engineering Portfolio
 
-A multi-page, Swiss-minimalist software engineering portfolio built with **Next.js 15 (App Router)**, **TypeScript**, and **Tailwind CSS v4**.
+A multi-page software engineering portfolio built with **Next.js 15 (App Router)**, **TypeScript**, and **Tailwind CSS v4**.
 
-Designed with **white as primary and black as secondary**: zero colourful gradients, zero glassmorphism, razor-sharp 1px structural borders, square corners, monospace chrome, and generous whitespace. One accent — black — reserved for the primary action on each screen.
+Designed around a warm paper canvas with a single electric-indigo accent and a coral counterpoint: Sora for display type, Inter for prose, JetBrains Mono for code and micro-labels, soft rounded surfaces, a gradient headline, and flat-black project covers carrying the project name in white.
 
 Two rules keep it pleasant to use:
 
-- **Nothing moves out from under the pointer.** Hover states change colour, border, or depth — never geometry — so a click always lands where it was aimed.
-- **No animation library.** The only motion is a single CSS entrance on the hero and the custom pointer.
+- **Nothing moves out from under the pointer.** Hover states change colour, border and depth — never geometry — so a click always lands where it was aimed.
+- **No animation library.** The motion is CSS: one hero entrance, a slow float on the background gradients, and the technology marquee. All of it collapses under `prefers-reduced-motion`.
 
 ---
 
 ## 🧭 Multi-Page Route Structure
 
-- **`/` (Overview)**: Bold statement hero, a hairline statistics row, featured projects (`DairyFlow`, `NexusAgent`, `FluxStream`), the four service disciplines, and a collaboration banner.
-- **`/about` (About & Mindset)**: Engineering narrative, a full technical matrix (frontend, backend, databases, AI/ML, tooling), a career timeline, and academic foundations.
-- **`/projects` (Project Directory)**: Filterable directory with category tabs (`All`, `Full Stack`, `AI/ML`, `Backend & Systems`) and a live search input.
-- **`/projects/[slug]` (Case Study Deep Dive)**: Problem analysis, architecture notes, dataflow description, measurable metrics, and adjacent-project navigation.
-- **`/services` (Services Catalog)**: Numbered engineering service modules with concrete deliverables, a staged delivery workflow, and an engagement FAQ.
-- **`/contact` (Get in Touch)**: Direct contact details, profile links, and an inquiry form that opens a prefilled email draft.
+- **`/` (Overview)**: Gradient hero with an availability badge and code panel, a scrolling technology marquee, gradient statistics, featured projects, the four service disciplines, and a dark collaboration banner.
+- **`/about` (About & Mindset)**: Engineering narrative, a technical toolkit grouped by discipline, and a career trajectory timeline.
+- **`/projects` (Project Directory)**: Filterable directory with category tabs derived from the project data (so a tab can never filter everything away) and a live search field.
+- **`/projects/[slug]` (Case Study Deep Dive)**: Flat-black cover, gradient metric row, overview, a warm problem panel beside an indigo solution panel, the tech stack, and adjacent-project navigation.
+- **`/services` (Services Catalog)**: Four service modules with concrete deliverables, a four-stage process, and an engagement FAQ.
+- **`/contact` (Get in Touch)**: Contact detail cards, profile links, and an inquiry form with a custom keyboard-accessible subject dropdown that opens a prefilled email draft.
 
 ---
 
@@ -26,10 +26,10 @@ Two rules keep it pleasant to use:
 
 - **Framework**: Next.js 15 (App Router, Server Components + Client interactivity)
 - **Language**: TypeScript 5.7
-- **Styling**: Tailwind CSS v4 with a monochrome token set in `src/app/globals.css`
-- **Typography**: system sans for prose, system monospace for chrome, labels, and telemetry-style figures
+- **Styling**: Tailwind CSS v4 with a warm token set in `src/app/globals.css`
+- **Typography**: Sora (display), Inter (prose), JetBrains Mono (code), self-hosted via `next/font`
 - **Icons**: Lucide React
-- **Pointer**: a custom dot-and-ring cursor (`src/components/CustomCursor.tsx`) that replaces the system pointer on desktop. The native pointer is hidden from JavaScript only — and only while the custom one is actually on screen — so a failed script, a touch device, or a narrow window never leaves a visitor without a cursor.
+- **Pointer**: a custom dot-and-ring cursor (`src/components/CustomCursor.tsx`) that stands in for the system pointer on desktop. The native pointer is hidden from JavaScript only, and only while the custom one is actually on screen — so a failed script, a touch device, or a narrow window never leaves a visitor without a cursor.
 
 ---
 

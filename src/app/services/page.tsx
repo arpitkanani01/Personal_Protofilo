@@ -2,115 +2,187 @@ import Link from "next/link";
 import { services, faqs } from "@/data/portfolio";
 import { PageHeader } from "@/components/PageHeader";
 import { SectionHeader } from "@/components/SectionHeader";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 
 export const metadata = {
   title: "Services | Arpit Kanani — Full Stack & AI/ML Engineer",
-  description: "Web development, AI/ML integration, and backend engineering services."
+  description:
+    "Web development, AI/ML integration, and backend engineering services."
 };
 
 const workProcess = [
-  { step: "01", title: "Discovery", desc: "Understanding requirements, constraints, and project scope." },
-  { step: "02", title: "Architecture", desc: "Designing schemas, API contracts, and technology stack." },
-  { step: "03", title: "Development", desc: "Fast, clean implementation with regular progress updates." },
-  { step: "04", title: "Deployment", desc: "Testing, performance optimization, and production launch." }
+  {
+    step: "01",
+    title: "Discovery",
+    desc: "Understanding requirements, constraints, and the shape of the problem."
+  },
+  {
+    step: "02",
+    title: "Architecture",
+    desc: "Designing schemas, API contracts, and the technology stack."
+  },
+  {
+    step: "03",
+    title: "Development",
+    desc: "Clean implementation with regular, visible progress."
+  },
+  {
+    step: "04",
+    title: "Deployment",
+    desc: "Testing, performance work, and a production launch."
+  }
 ];
 
 export default function ServicesPage() {
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-8 py-10 space-y-20 bg-white text-black">
-      <PageHeader
-        title="Services"
-        description="Engineering services for startups, agencies, and businesses."
+    <div className="relative overflow-hidden">
+      <div
+        className="pointer-events-none absolute -right-24 top-16 h-80 w-80 rounded-full bg-coral/15 blur-3xl animate-float"
+        aria-hidden="true"
       />
 
-      {/* Services Grid */}
-      <section className="space-y-8">
-        <SectionHeader title="What I Offer" />
+      <div className="relative mx-auto max-w-5xl px-4 pb-16 sm:px-8">
+        <PageHeader
+          eyebrow="Services"
+          title="Services"
+          description="Engineering services for startups, agencies, and product teams."
+        />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {services.map((service) => (
-            <div
-              key={service.number}
-              className="border border-[#e4e4e7] p-6 hover:border-black transition-colors flex flex-col justify-between"
-            >
-              <div>
-                <span className="text-xs font-mono text-[#71717a] block mb-2">
-                  {service.number}
-                </span>
-                <h3 className="text-xl font-bold text-black mb-2">
-                  {service.title}
+        {/* Service modules */}
+        <section>
+          <SectionHeader
+            eyebrow="Capabilities"
+            title="What I offer"
+            description="Four disciplines, each with concrete deliverables rather than vague promises."
+          />
+
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {services.map((service) => (
+              <div
+                key={service.number}
+                className="card-quiet flex flex-col justify-between rounded-3xl border border-line bg-surface p-7 shadow-soft"
+              >
+                <div>
+                  <span className="text-gradient font-display text-3xl font-bold">
+                    {service.number}
+                  </span>
+                  <h3 className="mt-4 font-display text-xl font-semibold tracking-tight text-ink">
+                    {service.title}
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-muted">
+                    {service.description}
+                  </p>
+
+                  <ul className="mt-6 space-y-2.5">
+                    {service.deliverables.map((item) => (
+                      <li
+                        key={item}
+                        className="flex items-center gap-2.5 text-sm text-muted"
+                      >
+                        <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-accent-soft">
+                          <Check className="h-3 w-3 text-accent-ink" />
+                        </span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="mt-7 border-t border-line pt-5">
+                  <Link
+                    href="/contact"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent transition-colors hover:text-accent-ink"
+                  >
+                    <span>Enquire about this</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Process */}
+        <section className="mt-20">
+          <SectionHeader
+            eyebrow="Process"
+            title="From concept to production"
+            description="Four stages, so you always know where a project stands."
+          />
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {workProcess.map((phase) => (
+              <div
+                key={phase.step}
+                className="rounded-2xl border border-line bg-warm p-6"
+              >
+                <div className="font-mono text-xs font-semibold text-accent-ink">
+                  {phase.step}
+                </div>
+                <h3 className="mt-3 font-display text-base font-semibold tracking-tight text-ink">
+                  {phase.title}
                 </h3>
-                <p className="text-sm text-[#52525b] leading-relaxed mb-6">
-                  {service.description}
+                <p className="mt-2 text-sm leading-relaxed text-muted">
+                  {phase.desc}
                 </p>
-
-                <ul className="space-y-2 text-xs font-mono text-[#52525b]">
-                  {service.deliverables.map((d, i) => (
-                    <li key={i} className="flex items-center gap-2">
-                      <Check className="w-3.5 h-3.5 text-black shrink-0" />
-                      <span>{d}</span>
-                    </li>
-                  ))}
-                </ul>
               </div>
+            ))}
+          </div>
+        </section>
 
-              <div className="pt-6 mt-6 border-t border-[#e4e4e7]">
-                <Link
-                  href="/contact"
-                  className="text-xs font-mono font-semibold text-black hover:underline inline-flex items-center gap-1"
-                >
-                  <span>Inquire</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
+        {/* FAQ */}
+        <section className="mt-20">
+          <SectionHeader eyebrow="FAQ" title="Common questions" />
+
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            {faqs.map((faq) => (
+              <div
+                key={faq.question}
+                className="card-quiet rounded-2xl border border-line bg-surface p-6 shadow-soft"
+              >
+                <h3 className="font-display text-base font-semibold tracking-tight text-ink">
+                  {faq.question}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">
+                  {faq.answer}
+                </p>
               </div>
+            ))}
+          </div>
+        </section>
+
+        {/* CTA */}
+        <section className="relative mt-20 overflow-hidden rounded-3xl bg-ink px-8 py-12 sm:px-12">
+          <div
+            className="pointer-events-none absolute inset-0 bg-dots-dark opacity-50"
+            aria-hidden="true"
+          />
+          <div
+            className="pointer-events-none absolute -bottom-24 left-10 h-64 w-64 rounded-full bg-accent/30 blur-3xl"
+            aria-hidden="true"
+          />
+
+          <div className="relative flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+            <div>
+              <h2 className="font-display text-2xl font-bold tracking-tight text-white">
+                Need something built?
+              </h2>
+              <p className="mt-2 text-sm text-white/60">
+                Tell me about the requirements and I&apos;ll come back with a
+                plan.
+              </p>
             </div>
-          ))}
-        </div>
-      </section>
 
-      {/* Work Process */}
-      <section>
-        <SectionHeader title="Process" description="How I take a project from concept to production." />
-
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {workProcess.map((p) => (
-            <div key={p.step} className="border border-[#e4e4e7] p-5 bg-[#fafafa]">
-              <div className="text-xl font-mono font-bold text-black mb-2">{p.step}</div>
-              <h3 className="text-sm font-bold text-black mb-1">{p.title}</h3>
-              <p className="text-xs text-[#52525b] leading-relaxed">{p.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* FAQs */}
-      <section>
-        <SectionHeader title="FAQ" />
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {faqs.map((faq, idx) => (
-            <div key={idx} className="border border-[#e4e4e7] p-5">
-              <h3 className="text-sm font-bold text-black mb-2">{faq.question}</h3>
-              <p className="text-xs text-[#52525b] leading-relaxed">{faq.answer}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Bottom CTA */}
-      <section className="bg-black text-white p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-white">Need something built?</h2>
-          <p className="text-xs font-mono text-[#a1a1aa] mt-0.5">Let&apos;s talk about your requirements.</p>
-        </div>
-        <Link
-          href="/contact"
-          className="px-5 py-2.5 bg-white text-black font-mono text-xs font-bold hover:bg-[#e4e4e7] transition-colors shrink-0"
-        >
-          Get in Touch
-        </Link>
-      </section>
+            <Link
+              href="/contact"
+              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-white shadow-accent transition-colors duration-200 hover:bg-accent-ink"
+            >
+              <span>Get in touch</span>
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </section>
+      </div>
     </div>
   );
 }
