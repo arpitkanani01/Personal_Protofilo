@@ -21,6 +21,13 @@ const INTERACTIVE_SELECTOR = [
   "[data-cursor='hover']"
 ].join(",");
 
+/**
+ * Must match the `md:` class on the elements below. Below this width the
+ * cursor elements are `display: none`, so hiding the native pointer here
+ * would leave the visitor with no pointer at all.
+ */
+const VISIBLE_MEDIA_QUERY = "(min-width: 768px)";
+
 const HOVER_SCALE = 2;
 const PRESS_SCALE = 0.82;
 const HOVER_PRESS_SCALE = 1.7;
@@ -28,9 +35,13 @@ const HOVER_PRESS_SCALE = 1.7;
 /**
  * A circular pointer that stands in for the system cursor: a small filled
  * dot that tracks the pointer almost exactly, and a slower ring that trails
- * it and swells over interactive elements. The native pointer is hidden via
- * a `data-custom-cursor` flag on <html>, set here — never in the markup — so
- * nothing disappears if this script fails to run.
+ * it and swells over interactive elements.
+ *
+ * The native pointer is hidden via a `data-custom-cursor` flag on <html>,
+ * set from here rather than in the markup — so nothing disappears if this
+ * script fails to run — and only while this cursor is actually on screen
+ * (fine pointer *and* a wide enough viewport). Both conditions are watched,
+ * so narrowing a desktop window hands the native pointer back.
  *
  * Position is written straight to the DOM inside one rAF loop, so tracking
  * never causes a React render.
@@ -44,8 +55,8 @@ export function CustomCursor() {
     const ring = ringRef.current;
     if (!dot || !ring) return;
 
-    // Only take over the pointer where a real one is being used.
-    if (!window.matchMedia("(pointer: fine)").matches) return;
+    const finePointer = window.matchMedia("(pointer: fine)");
+    const wideEnough = window.matchMedia(VISIBLE_MEDIA_QUERY);
 
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
@@ -72,7 +83,9 @@ export function CustomCursor() {
     let scale = 1;
     let targetScale = 1;
     let visible = false;
+    let placed = false;
     let frame = 0;
+    let running = false;
 
     const setVisible = (next: boolean) => {
       if (visible === next) return;
@@ -80,6 +93,27 @@ export function CustomCursor() {
       const opacity = next ? "1" : "0";
       dot.style.opacity = opacity;
       ring.style.opacity = opacity;
+    };
+
+    /**
+     * Move the pointer position. The first sighting is applied instantly so
+     * the cursor can never sweep in from wherever it happened to start, and
+     * so it stays correct even in an environment that reports position
+     * changes without firing `pointermove`.
+     */
+    const place = (x: number, y: number) => {
+      pointerX = x;
+      pointerY = y;
+
+      if (!placed) {
+        placed = true;
+        dotX = x;
+        dotY = y;
+        ringX = x;
+        ringY = y;
+      }
+
+      setVisible(true);
     };
 
     const applyScale = () => {
@@ -105,13 +139,13 @@ export function CustomCursor() {
 
     const handlePointerMove = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
-      pointerX = event.clientX;
-      pointerY = event.clientY;
-      setVisible(true);
+      place(event.clientX, event.clientY);
     };
 
     const handlePointerOver = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
+      place(event.clientX, event.clientY);
+
       const target = event.target as Element | null;
       hovered = Boolean(target?.closest?.(INTERACTIVE_SELECTOR));
       applyScale();
@@ -119,11 +153,13 @@ export function CustomCursor() {
 
     const handlePointerDown = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
+      place(event.clientX, event.clientY);
       pressed = true;
       applyScale();
     };
 
-    const handlePointerUp = () => {
+    const handlePointerUp = (event: PointerEvent) => {
+      if (event.pointerType === "mouse") place(event.clientX, event.clientY);
       pressed = false;
       applyScale();
     };
@@ -131,21 +167,42 @@ export function CustomCursor() {
     const handleLeave = () => setVisible(false);
     const handleEnter = () => setVisible(true);
 
-    document.documentElement.dataset.customCursor = "true";
+    const start = () => {
+      if (running) return;
+      running = true;
 
-    window.addEventListener("pointermove", handlePointerMove, { passive: true });
-    window.addEventListener("pointerover", handlePointerOver, { passive: true });
-    window.addEventListener("pointerdown", handlePointerDown, { passive: true });
-    window.addEventListener("pointerup", handlePointerUp, { passive: true });
-    window.addEventListener("blur", handleLeave);
-    document.addEventListener("mouseleave", handleLeave);
-    document.addEventListener("mouseenter", handleEnter);
+      document.documentElement.dataset.customCursor = "true";
 
-    frame = window.requestAnimationFrame(paint);
+      window.addEventListener("pointermove", handlePointerMove, {
+        passive: true
+      });
+      window.addEventListener("pointerover", handlePointerOver, {
+        passive: true
+      });
+      window.addEventListener("pointerdown", handlePointerDown, {
+        passive: true
+      });
+      window.addEventListener("pointerup", handlePointerUp, { passive: true });
+      window.addEventListener("blur", handleLeave);
+      document.addEventListener("mouseleave", handleLeave);
+      document.addEventListener("mouseenter", handleEnter);
 
-    return () => {
+      frame = window.requestAnimationFrame(paint);
+    };
+
+    const stop = () => {
+      if (!running) return;
+      running = false;
+
       window.cancelAnimationFrame(frame);
       delete document.documentElement.dataset.customCursor;
+
+      setVisible(false);
+      hovered = false;
+      pressed = false;
+      placed = false;
+      scale = 1;
+      targetScale = 1;
 
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerover", handlePointerOver);
@@ -154,6 +211,23 @@ export function CustomCursor() {
       window.removeEventListener("blur", handleLeave);
       document.removeEventListener("mouseleave", handleLeave);
       document.removeEventListener("mouseenter", handleEnter);
+    };
+
+    /* Only take over the pointer where a real one is being used on a wide
+       enough viewport — i.e. exactly when the cursor elements can be seen. */
+    const sync = () => {
+      if (finePointer.matches && wideEnough.matches) start();
+      else stop();
+    };
+
+    sync();
+    finePointer.addEventListener("change", sync);
+    wideEnough.addEventListener("change", sync);
+
+    return () => {
+      finePointer.removeEventListener("change", sync);
+      wideEnough.removeEventListener("change", sync);
+      stop();
     };
   }, []);
 
