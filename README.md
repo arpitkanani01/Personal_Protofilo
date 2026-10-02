@@ -1,19 +1,24 @@
 # Arpit Kanani — Engineering Portfolio
 
-A multi-page software engineering portfolio built with **Next.js 15 (App Router)**, **TypeScript**, and **Tailwind CSS v4**.
+A multi-page, Swiss-minimalist software engineering portfolio built with **Next.js 15 (App Router)**, **TypeScript**, and **Tailwind CSS v4**.
 
-The design follows Apple's Human Interface Guidelines as distilled by the [apple-design skill](https://github.com/dickwu/apple-design-skill): a neutral system-gray canvas, one type family and one mono, a single accent (`#0071e3`) that always means the same thing, generous space, and motion only where it carries meaning. Cards and buttons change depth or colour on hover but never change geometry, so a click always lands where it was aimed. No gradient headline text, decorative colour washes, scrolling marquees, or animated float effects.
+Designed with **white as primary and black as secondary**: zero colourful gradients, zero glassmorphism, razor-sharp 1px structural borders, square corners, monospace chrome, and generous whitespace. One accent — black — reserved for the primary action on each screen.
+
+Two rules keep it pleasant to use:
+
+- **Nothing moves out from under the pointer.** Hover states change colour, border, or depth — never geometry — so a click always lands where it was aimed.
+- **No animation library.** The only motion is a single CSS entrance on the hero and the custom pointer.
 
 ---
 
 ## 🧭 Multi-Page Route Structure
 
-- **`/` (Overview)**: Hero with a plain-spoken headline, live code panel, "at a glance" stats, featured projects (`DairyFlow`, `NexusAgent`, `FluxStream`), service cards, and a dark collaboration banner.
-- **`/about` (About & Mindset)**: Engineering narrative, grouped technical skill cards, and a vertical experience timeline.
-- **`/projects` (Project Directory)**: Filterable directory with a segmented category control (`All`, `Full Stack`, `AI/ML`, `Backend`), live search input, and flat-black project cover cards.
-- **`/projects/[slug]` (Case Study Deep Dive)**: Solid cover banner, metric tiles, problem/solution cards, tech stack, and adjacent-project navigation.
-- **`/services` (Services Catalog)**: Four engineering service modules with concrete deliverables, a 4-stage delivery process, and an engagement FAQ.
-- **`/contact` (Get in Touch)**: Contact detail cards, profile links, and a full inquiry form that opens a prefilled email draft.
+- **`/` (Overview)**: Bold statement hero, a hairline statistics row, featured projects (`DairyFlow`, `NexusAgent`, `FluxStream`), the four service disciplines, and a collaboration banner.
+- **`/about` (About & Mindset)**: Engineering narrative, a full technical matrix (frontend, backend, databases, AI/ML, tooling), a career timeline, and academic foundations.
+- **`/projects` (Project Directory)**: Filterable directory with category tabs (`All`, `Full Stack`, `AI/ML`, `Backend & Systems`) and a live search input.
+- **`/projects/[slug]` (Case Study Deep Dive)**: Problem analysis, architecture notes, dataflow description, measurable metrics, and adjacent-project navigation.
+- **`/services` (Services Catalog)**: Numbered engineering service modules with concrete deliverables, a staged delivery workflow, and an engagement FAQ.
+- **`/contact` (Get in Touch)**: Direct contact details, profile links, and an inquiry form that opens a prefilled email draft.
 
 ---
 
@@ -21,20 +26,10 @@ The design follows Apple's Human Interface Guidelines as distilled by the [apple
 
 - **Framework**: Next.js 15 (App Router, Server Components + Client interactivity)
 - **Language**: TypeScript 5.7
-- **Styling**: Tailwind CSS v4 with a custom `@theme` token system
-- **Typography**: Inter (UI + display), JetBrains Mono (code), self-hosted via `next/font`
-- **Motion**: CSS only — one entrance animation (`--animate-rise`) plus hover depth transitions that never move an element under the pointer
-- **Icons**: Lucide React (1.75px stroke icons)
-- **Cursor**: A custom dot-and-ring pointer (`src/components/CustomCursor.tsx`) that replaces the native cursor on fine pointers, tracked in a single rAF loop and disabled for touch and reduced-motion users
-
----
-
-## 🖱 Design Notes
-
-- **Pointer feedback**: every interactive element has a hover state and a visible focus ring; the custom cursor swells over interactive targets and shrinks on press.
-- **Accessibility**: body text meets 4.5:1 contrast; controls meet the minimum hit size; motion is optional and never the only signal.
-- **Blur**: used only on the floating navigation layer, never on content.
-- **Geometry stability**: hover effects change shadow, border, and background — not position — which is what keeps clicks from being dropped.
+- **Styling**: Tailwind CSS v4 with a monochrome token set in `src/app/globals.css`
+- **Typography**: system sans for prose, system monospace for chrome, labels, and telemetry-style figures
+- **Icons**: Lucide React
+- **Pointer**: a custom dot-and-ring cursor (`src/components/CustomCursor.tsx`) that replaces the system pointer on desktop. The native pointer is hidden from JavaScript only — and only while the custom one is actually on screen — so a failed script, a touch device, or a narrow window never leaves a visitor without a cursor.
 
 ---
 
@@ -50,6 +45,12 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 ```bash
 npm run build
 ```
+
+### 3. Static Export for XAMPP
+```bash
+npm run xampp
+```
+The build is configured as a static export (`output: "export"`), so `npm run build` emits a self-contained `out/` directory. Set `NEXT_PUBLIC_BASE_PATH` when the site is served from a subfolder.
 
 ---
 

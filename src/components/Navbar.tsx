@@ -4,127 +4,110 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { personalInfo, navigationLinks } from "@/data/portfolio";
-import { Menu, X, ArrowUpRight, Check } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const [firstName, ...surnameParts] = personalInfo.name.split(" ");
-  const surname = surnameParts.join(" ");
-
-  const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
-
   return (
-    <header className="sticky top-0 z-50 w-full px-3 pt-3 sm:px-6 sm:pt-4">
-      <div className="mx-auto max-w-5xl">
-        <div className="glass flex h-14 items-center justify-between rounded-2xl border border-line pl-3 pr-2 sm:h-15 sm:pl-4 sm:pr-2.5">
-          {/* Brand */}
-          <Link
-            href="/"
-            className="flex items-center gap-2.5"
-            aria-label={`${personalInfo.name} — Home`}
-          >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-black text-[11px] font-bold text-white">
-              {personalInfo.monogram}
-            </span>
-            <span className="hidden flex-col leading-tight sm:flex">
-              <span className="text-sm tracking-tight text-ink">
-                <span className="font-semibold">{firstName}</span>{" "}
-                <span className="font-normal text-faint">{surname}</span>
-              </span>
-              <span className="text-[11px] text-faint">
-                {personalInfo.title}
-              </span>
-            </span>
-          </Link>
-
-          {/* Segmented control: a familiar, obvious set of boxes to navigate. */}
-          <nav
-            aria-label="Main Navigation"
-            className="hidden items-center rounded-full bg-surface-2 p-1 md:flex"
-          >
-            {navigationLinks.map((link) => {
-              const active = isActive(link.href);
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-200",
-                    active
-                      ? "bg-surface text-ink shadow-elevation-1"
-                      : "text-faint hover:text-ink"
-                  )}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* Primary action — the one place the accent appears in the bar. */}
-          <div className="flex items-center gap-2">
-            <Link
-              href="/contact"
-              className="hidden items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-[13px] font-medium text-white transition-colors duration-200 hover:bg-accent-ink md:inline-flex"
-            >
-              <span>Get in touch</span>
-            </Link>
-
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((open) => !open)}
-              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors hover:border-line-strong md:hidden"
-              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={mobileMenuOpen}
-            >
-              {mobileMenuOpen ? (
-                <X className="h-4.5 w-4.5" />
-              ) : (
-                <Menu className="h-4.5 w-4.5" />
-              )}
-            </button>
+    <header className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-[#e4e4e7]">
+      <div className="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
+        {/* Monogram Brand */}
+        <Link
+          href="/"
+          className="flex items-center gap-2.5 group"
+          aria-label="Arpit Kanani Home"
+        >
+          <div className="w-8 h-8 bg-black text-white font-mono font-bold text-xs flex items-center justify-center">
+            {personalInfo.monogram}
           </div>
+          <span className="text-sm font-semibold text-black tracking-tight">
+            {personalInfo.name}
+          </span>
+        </Link>
+
+        {/* Desktop Navigation Links */}
+        <nav aria-label="Main Navigation" className="hidden md:flex items-center gap-1">
+          {navigationLinks.map((link) => {
+            const isActive =
+              link.href === "/"
+                ? pathname === "/"
+                : pathname.startsWith(link.href);
+
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={cn(
+                  "px-3.5 py-1.5 text-xs font-mono tracking-wide transition-colors",
+                  isActive
+                    ? "text-black font-semibold border-b-2 border-black"
+                    : "text-[#71717a] hover:text-black"
+                )}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Right CTA */}
+        <div className="hidden md:flex items-center">
+          <Link
+            href="/contact"
+            className="px-4 py-2 text-xs font-mono text-white bg-black hover:bg-[#27272a] transition-colors"
+          >
+            Get in Touch
+          </Link>
         </div>
 
-        {/* Mobile drawer */}
-        {mobileMenuOpen && (
-          <div className="mt-2 overflow-hidden rounded-2xl border border-line bg-surface p-2 shadow-lift md:hidden">
-            {navigationLinks.map((link) => {
-              const active = isActive(link.href);
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  aria-current={active ? "page" : undefined}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={cn(
-                    "flex items-center justify-between rounded-xl px-4 py-3 text-[15px] transition-colors",
-                    active
-                      ? "bg-accent-soft font-semibold text-accent-ink"
-                      : "text-ink hover:bg-surface-2"
-                  )}
-                >
-                  <span>{link.label}</span>
-                  {active && <Check className="h-4 w-4" />}
-                </Link>
-              );
-            })}
+        {/* Mobile Hamburger Toggle */}
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          className="md:hidden p-2 text-black border border-[#e4e4e7]"
+          aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+        >
+          {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+        </button>
+      </div>
+
+      {/* Mobile Drawer */}
+      {mobileMenuOpen && (
+        <div className="md:hidden border-b border-[#e4e4e7] bg-white px-4 py-4 space-y-2">
+          {navigationLinks.map((link) => {
+            const isActive =
+              link.href === "/"
+                ? pathname === "/"
+                : pathname.startsWith(link.href);
+
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className={cn(
+                  "block px-3 py-2 text-sm font-mono",
+                  isActive ? "bg-black text-white font-semibold" : "text-[#52525b]"
+                )}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
+          <div className="pt-2">
             <Link
               href="/contact"
               onClick={() => setMobileMenuOpen(false)}
-              className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-3 text-[15px] font-medium text-white"
+              className="block w-full py-2 text-center text-xs font-mono bg-black text-white"
             >
-              <span>Get in touch</span>
-              <ArrowUpRight className="h-4 w-4" />
+              Get in Touch
             </Link>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </header>
   );
 }

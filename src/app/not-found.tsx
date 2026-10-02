@@ -1,28 +1,31 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Terminal } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <div className="mx-auto flex min-h-[70vh] max-w-3xl flex-col items-center justify-center px-5 py-24 text-center sm:px-8">
-      <span className="rounded-full border border-line bg-surface px-3 py-1.5 text-[13px] font-medium text-muted">
-        Error 404
-      </span>
+    <div className="max-w-3xl mx-auto px-4 sm:px-8 py-32 text-center space-y-6 bg-white text-black">
+      <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#f4f4f5] border border-[#e4e4e7] text-xs font-mono text-[#52525b] uppercase">
+        <Terminal className="w-3.5 h-3.5 text-black" />
+        <span className="font-semibold text-black">404 // NULL_POINTER_EXCEPTION</span>
+      </div>
 
-      <h1 className="mt-6 text-4xl font-semibold text-ink sm:text-6xl">
-        Page not found
+      <h1 className="text-4xl sm:text-6xl font-bold font-sans tracking-tight text-black">
+        Coordinate Not Found
       </h1>
 
-      <p className="mt-5 max-w-md text-[17px] leading-relaxed text-muted">
-        The page you&apos;re looking for doesn&apos;t exist or has moved.
+      <p className="text-sm sm:text-base font-mono text-[#52525b] max-w-md mx-auto leading-relaxed">
+        The requested system route does not exist in the navigation registry or has been re-indexed.
       </p>
 
-      <Link
-        href="/"
-        className="group mt-8 inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-[15px] font-medium text-white transition-colors duration-200 hover:bg-accent-ink"
-      >
-        <ArrowLeft className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5" />
-        <span>Back to home</span>
-      </Link>
+      <div className="pt-4">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-black text-white text-xs font-mono uppercase tracking-wider font-semibold hover:bg-[#27272a] transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Return to Root Node</span>
+        </Link>
+      </div>
     </div>
   );
 }
