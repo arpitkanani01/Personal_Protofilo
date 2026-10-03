@@ -1,134 +1,156 @@
+import type { Metadata } from "next";
+import { Fragment } from "react";
 import Link from "next/link";
-import { personalInfo, skills, experience } from "@/data/portfolio";
-import { PageHeader } from "@/components/PageHeader";
-import { SectionHeader } from "@/components/SectionHeader";
-import { PageBackdrop } from "@/components/PageBackdrop";
-import { Reveal } from "@/components/Reveal";
-import { ArrowRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { SectionHeader } from "@/components/ui/SectionHeader";
+import { Reveal } from "@/components/ui/Reveal";
+import { MetricsBand } from "@/components/MetricsBand";
+import { experience, personalInfo, stackGroups } from "@/data/portfolio";
 
-export const metadata = {
-  title: "About | Arpit Kanani — Full Stack & AI/ML Engineer",
-  description:
-    "About Arpit Kanani: background, technical stack, and software development experience."
+export const metadata: Metadata = {
+  title: "About",
+  description: personalInfo.aboutShort
 };
-
-const skillGroups = [
-  { label: "Frontend", items: skills.frontend },
-  { label: "Backend & APIs", items: skills.backend },
-  { label: "Databases", items: skills.databases },
-  { label: "AI / ML & Agents", items: skills.aiml },
-  { label: "Tools & DevOps", items: skills.tools }
-];
 
 export default function AboutPage() {
   return (
-    <div className="relative overflow-hidden">
-      <PageBackdrop height="700px" />
+    <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8">
+      <PageHeader
+        index="01"
+        kicker="About"
+        lines={[
+          "Resilient systems,",
+          <Fragment key="accent">
+            <em className="italic text-ember">refined</em> interfaces.
+          </Fragment>
+        ]}
+        lede={personalInfo.bio}
+      />
 
-      <div className="relative mx-auto max-w-5xl px-4 pb-16 sm:px-8">
-        <PageHeader
-          eyebrow="About"
-          title="About me"
-          description={personalInfo.title + " based in " + personalInfo.location + "."}
-        />
-
-        {/* Narrative */}
-        <Reveal className="space-y-5">
-          <h2 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-            Engineering reliable web applications{" "}
-            <span className="text-gradient">and AI systems.</span>
-          </h2>
-          <p className="text-base leading-relaxed text-muted">
-            {personalInfo.bio}
-          </p>
-          <p className="text-base leading-relaxed text-muted">
+      {/* Profile */}
+      <SectionHeader
+        index="02"
+        kicker="Profile"
+        title={<>How I <em className="italic text-ember">work.</em></>}
+        className="mt-6 sm:mt-10"
+      />
+      <div className="grid gap-10 pt-12 sm:grid-cols-12">
+        <Reveal className="sm:col-span-7">
+          <p className="text-xl leading-relaxed text-paper/90 sm:text-2xl sm:leading-relaxed">
             {personalInfo.aboutShort}
           </p>
         </Reveal>
+        <Reveal delay={0.12} className="sm:col-span-5">
+          <dl className="rounded-2xl border border-line bg-ink/60 p-7">
+            {[
+              { term: "Based in", detail: personalInfo.location },
+              { term: "Role", detail: personalInfo.title },
+              { term: "Status", detail: personalInfo.availabilityShort },
+              { term: "Response", detail: personalInfo.responseTime }
+            ].map((row) => (
+              <div
+                key={row.term}
+                className="flex items-baseline justify-between gap-6 border-b border-line py-3.5 last:border-0 last:pb-0 first:pt-0"
+              >
+                <dt className="font-mono text-[10px] uppercase tracking-[0.2em] text-faint">
+                  {row.term}
+                </dt>
+                <dd className="text-right text-sm text-paper">{row.detail}</dd>
+              </div>
+            ))}
+          </dl>
+        </Reveal>
+      </div>
 
-        {/* Technical stack */}
-        <section className="mt-20">
-          <SectionHeader
-            eyebrow="Toolkit"
-            title="Technical stack"
-            description="The tools I reach for across the stack, from interface to inference."
-          />
-
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {skillGroups.map((group, index) => (
-              <Reveal key={group.label} delay={index * 70}>
-                <div className="card-quiet h-full rounded-2xl border border-line bg-surface p-6 shadow-soft">
-                  <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-faint">
-                    {group.label}
-                  </h3>
-                  <div className="mt-4 flex flex-wrap gap-1.5">
-                    {group.items.map((item) => (
-                      <span
-                        key={item}
-                        className="rounded-lg border border-line bg-surface-2 px-2.5 py-1 font-mono text-[11px] font-medium text-muted"
-                      >
+      {/* Stack — a specimen sheet, not a badge wall */}
+      <div className="mt-24 sm:mt-32">
+        <SectionHeader
+          index="03"
+          kicker="Stack"
+          title={<>The working <em className="italic text-ember">stack.</em></>}
+          description="Grouped the way they actually get used — interface, engine, storage, intelligence, and the plumbing that ships it all."
+        />
+        <div className="pt-4">
+          {stackGroups.map((group, groupIndex) => (
+            <Reveal key={group.key} delay={groupIndex * 0.05}>
+              <div className="grid gap-3 border-t border-line py-8 sm:grid-cols-12 sm:gap-8 sm:py-10 last:border-b">
+                <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-faint sm:col-span-3">
+                  {String(groupIndex + 1).padStart(2, "0")} · {group.label}
+                </p>
+                <p className="flex flex-wrap items-baseline gap-x-3 gap-y-2 text-xl font-light text-mist sm:col-span-9 sm:text-2xl">
+                  {group.items.map((item, itemIndex) => (
+                    <span key={item} className="flex items-baseline gap-3">
+                      <span className="transition-colors duration-300 hover:text-ember">
                         {item}
                       </span>
-                    ))}
-                  </div>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </section>
+                      {itemIndex < group.items.length - 1 && (
+                        <span aria-hidden="true" className="text-sm text-faint/60">
+                          /
+                        </span>
+                      )}
+                    </span>
+                  ))}
+                </p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
 
-        {/* Experience */}
-        <section className="mt-20">
-          <SectionHeader
-            eyebrow="Trajectory"
-            title="Experience"
-            description="Where I have been building, and what I shipped there."
-          />
-
-          <Reveal>
-            <ol className="relative space-y-8 border-l border-line pl-6 sm:pl-8">
-            {experience.map((item) => (
-              <li key={item.period} className="relative">
+      {/* Experience */}
+      <div className="mt-24 sm:mt-32">
+        <SectionHeader
+          index="04"
+          kicker="Experience"
+          title={<>Time in <em className="italic text-ember">production.</em></>}
+        />
+        <div className="pt-10">
+          {experience.map((item, index) => (
+            <Reveal key={item.period} delay={index * 0.08}>
+              <div className="relative border-l border-line pb-12 pl-8 last:pb-2 sm:pl-10">
                 <span
-                  className="absolute -left-[31px] top-1.5 h-2.5 w-2.5 rounded-full bg-accent ring-4 ring-canvas sm:-left-[39px]"
                   aria-hidden="true"
+                  className="absolute -left-[5px] top-1.5 h-2.5 w-2.5 rounded-full bg-ember"
                 />
-                <div className="font-mono text-xs text-faint">{item.period}</div>
-                <h3 className="mt-1.5 font-display text-lg font-semibold tracking-tight text-ink">
+                <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-faint">
+                  {item.period}
+                </p>
+                <h3 className="mt-3 font-display text-3xl text-paper sm:text-4xl">
                   {item.role}
                 </h3>
-                <div className="mt-1 font-mono text-xs text-muted">
-                  {item.company} · {item.location}
-                </div>
-                <p className="mt-2.5 text-sm leading-relaxed text-muted">
+                <p className="mt-1.5 font-mono text-xs tracking-[0.06em] text-mist">
+                  {item.company} — {item.location}
+                </p>
+                <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-mist">
                   {item.description}
                 </p>
-              </li>
-              ))}
-            </ol>
-          </Reveal>
-        </section>
-
-        {/* CTA */}
-        <section className="mt-20 flex flex-col items-start justify-between gap-5 rounded-3xl border border-line bg-surface p-8 shadow-soft sm:flex-row sm:items-center">
-          <div>
-            <h2 className="font-display text-xl font-bold tracking-tight text-ink">
-              Interested in working together?
-            </h2>
-            <p className="mt-1.5 text-sm text-muted">
-              I reply to every enquiry within 24 hours.
-            </p>
-          </div>
-
-          <Link
-            href="/contact"
-            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-white shadow-accent transition-colors duration-200 hover:bg-accent-ink"
-          >
-            <span>Get in touch</span>
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </section>
+              </div>
+            </Reveal>
+          ))}
+        </div>
       </div>
+
+      <div className="mt-24 sm:mt-32">
+        <MetricsBand />
+      </div>
+
+      {/* Onward */}
+      <Reveal className="mt-20 sm:mt-28">
+        <div className="flex flex-col items-start justify-between gap-6 border-t border-line pt-10 sm:flex-row sm:items-center">
+          <p className="font-display text-3xl text-paper sm:text-4xl">
+            The work itself, <em className="italic text-ember">next.</em>
+          </p>
+          <Link
+            href="/projects"
+            data-cursor="invert"
+            className="inline-flex items-center gap-2.5 rounded-full bg-paper px-7 py-3.5 text-sm font-semibold text-void transition-colors duration-300 hover:bg-ember"
+          >
+            View projects
+            <ArrowUpRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </Reveal>
     </div>
   );
 }

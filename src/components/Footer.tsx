@@ -1,120 +1,161 @@
+"use client";
+
+import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  personalInfo,
-  navigationLinks,
-  services
-} from "@/data/portfolio";
-import { ArrowUpRight, Mail } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { navigationLinks, personalInfo } from "@/data/portfolio";
+import { AnimatedLines } from "@/components/ui/AnimatedLines";
+import { Reveal } from "@/components/ui/Reveal";
+import { FooterWordmark } from "@/components/FooterWordmark";
 
-const [firstName, ...restOfName] = personalInfo.name.split(" ");
-const lastName = restOfName.join(" ");
-
-const socials = [
-  { label: "GitHub", href: personalInfo.githubUrl },
-  { label: "LinkedIn", href: personalInfo.linkedinUrl },
-  { label: "WhatsApp", href: personalInfo.whatsappUrl }
+const SOCIALS = [
+  { label: "GitHub", href: personalInfo.githubUrl, brand: "github" as const },
+  { label: "LinkedIn", href: personalInfo.linkedinUrl, brand: "linkedin" as const },
+  { label: "WhatsApp", href: personalInfo.whatsappUrl, brand: "whatsapp" as const },
+  { label: "Email", href: `mailto:${personalInfo.email}`, brand: "email" as const }
 ];
 
+/**
+ * The footer closes the page the way the hero opens it: oversized serif,
+ * a live detail (the local clock), and the wordmark as a final texture.
+ */
 export function Footer() {
-  return (
-    <footer className="relative mt-24 overflow-hidden bg-ink text-white">
-      {/* Texture and warmth, purely decorative */}
-      <div
-        className="pointer-events-none absolute inset-0 bg-dots-dark opacity-50"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute -top-32 left-1/4 h-72 w-72 rounded-full bg-accent/25 blur-3xl"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute -bottom-40 right-1/5 h-80 w-80 rounded-full bg-coral/20 blur-3xl"
-        aria-hidden="true"
-      />
+  const [time, setTime] = useState("");
 
-      <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-8 md:grid-cols-4">
-        {/* Brand */}
-        <div className="space-y-4 md:col-span-2">
-          <div className="flex items-center gap-3">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-white font-mono text-[11px] font-bold text-ink">
-              {personalInfo.monogram}
-            </span>
-            <span className="font-display text-sm font-bold tracking-tight">
-              {firstName} <span className="font-light text-white/60">{lastName}</span>
-            </span>
+  useEffect(() => {
+    const tick = () =>
+      setTime(
+        new Intl.DateTimeFormat("en-US", {
+          hour: "numeric",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: true,
+          timeZone: "Asia/Kolkata"
+        }).format(new Date())
+      );
+    tick();
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return (
+    <footer className="relative mt-24 border-t border-line sm:mt-32">
+      {/* Closing call */}
+      <div className="mx-auto w-full max-w-[1200px] px-5 py-16 sm:px-8 sm:py-24">
+        <Link
+          href="/contact"
+          data-cursor="view"
+          data-cursor-label="Talk"
+          className="group block"
+        >
+          <AnimatedLines
+            as="p"
+            delay={0}
+            lines={[
+              "Have an idea?",
+              <Fragment key="accent">
+                Let&apos;s <em className="italic text-ember">build</em> it.
+              </Fragment>
+            ]}
+            className="font-display text-[clamp(2.6rem,7.5vw,6rem)] leading-[1] text-paper"
+          />
+          <span
+            aria-hidden="true"
+            className="mt-8 inline-grid h-14 w-14 place-items-center rounded-full border border-line-strong text-paper transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:rotate-45 group-hover:border-paper group-hover:bg-paper group-hover:text-void"
+          >
+            <ArrowUpRight className="h-5 w-5" />
+          </span>
+        </Link>
+      </div>
+
+      {/* Directory */}
+      <div className="border-t border-line">
+        <div className="mx-auto grid w-full max-w-[1200px] gap-10 px-5 py-14 sm:grid-cols-2 sm:px-8 sm:py-16 lg:grid-cols-4">
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-faint">
+              Sitemap
+            </p>
+            <ul className="mt-5 space-y-2.5">
+              {navigationLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="link-line font-mono text-[11px] uppercase tracking-[0.16em] text-mist transition-colors hover:text-paper"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <p className="max-w-sm text-sm leading-relaxed text-white/60">
-            Crafting resilient distributed systems and refined web
-            applications.
-          </p>
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-faint">
+              Elsewhere
+            </p>
+            <ul className="mt-5 space-y-2.5">
+              {SOCIALS.map((social) => (
+                <li key={social.label}>
+                  <a
+                    href={social.href}
+                    target={social.href.startsWith("mailto") ? undefined : "_blank"}
+                    rel="noopener noreferrer"
+                    data-cursor="brand"
+                    data-cursor-brand={social.brand}
+                    className="group inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-mist transition-colors hover:text-paper"
+                  >
+                    {social.label}
+                    <ArrowUpRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-          <a
-            href={`mailto:${personalInfo.email}`}
-            className="inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 font-mono text-xs text-white/80 transition-colors hover:border-accent hover:text-white"
-          >
-            <Mail className="h-3.5 w-3.5" />
-            {personalInfo.email}
-          </a>
-        </div>
-
-        {/* Navigate */}
-        <div>
-          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45">
-            Navigate
-          </h2>
-          <ul className="mt-4 space-y-2.5 text-sm">
-            {navigationLinks.map((link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  className="text-white/70 transition-colors hover:text-white"
-                >
-                  {link.label}
-                </Link>
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-faint">
+              Direct
+            </p>
+            <ul className="mt-5 space-y-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-mist">
+              <li>
+                <a href={`mailto:${personalInfo.email}`} className="link-line transition-colors hover:text-paper">
+                  {personalInfo.email}
+                </a>
               </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Focus */}
-        <div>
-          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45">
-            Focus
-          </h2>
-          <ul className="mt-4 space-y-2.5 text-sm">
-            {services.map((service) => (
-              <li key={service.number} className="text-white/70">
-                {service.title}
+              <li>
+                <a href={`tel:${personalInfo.phoneHref}`} className="link-line transition-colors hover:text-paper">
+                  {personalInfo.phone}
+                </a>
               </li>
-            ))}
-          </ul>
+              <li>{personalInfo.location}</li>
+            </ul>
+          </div>
 
-          <div className="mt-6 flex flex-wrap gap-2">
-            {socials.map((social) => (
-              <a
-                key={social.label}
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1.5 font-mono text-[11px] text-white/70 transition-colors hover:border-accent hover:text-white"
-              >
-                {social.label}
-                <ArrowUpRight className="h-3 w-3" />
-              </a>
-            ))}
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-faint">
+              Status
+            </p>
+            <ul className="mt-5 space-y-2.5 text-sm text-mist">
+              <li className="flex items-center gap-2">
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-ember animate-pulse-dot" />
+                {personalInfo.availabilityShort}
+              </li>
+              <li className="tabular-nums">
+                Local time <span className="text-paper">{time || "—"}</span> IST
+              </li>
+              <li>{personalInfo.responseTime}</li>
+            </ul>
           </div>
         </div>
       </div>
 
-      <div className="relative border-t border-white/10">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-6 font-mono text-[11px] text-white/45 sm:flex-row sm:px-8">
-          <span>
-            © {new Date().getFullYear()} {personalInfo.name}. Built with Next.js
-            &amp; Tailwind CSS.
-          </span>
-          <span>{personalInfo.location}</span>
-        </div>
+      {/* Wordmark — hollow letters that fill under the cursor.
+          The negative bottom margin closes the descender space so the
+          name sits flush at the foot of the page. */}
+      <div className="border-t border-line">
+        <Reveal>
+          <FooterWordmark />
+        </Reveal>
       </div>
     </footer>
   );

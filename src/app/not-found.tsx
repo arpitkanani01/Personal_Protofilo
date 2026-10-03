@@ -1,50 +1,32 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Page not found"
+};
 
 export default function NotFound() {
   return (
-    <div className="relative flex min-h-[70vh] items-center justify-center overflow-hidden px-4 py-20">
-      <div
-        className="bg-grid-fine pointer-events-none absolute inset-0 opacity-70 [mask-image:radial-gradient(ellipse_at_center,#000,transparent_72%)]"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute top-1/4 h-72 w-72 rounded-full bg-accent/20 blur-3xl animate-float"
-        aria-hidden="true"
-      />
-
-      <div className="relative max-w-lg text-center">
-        <span className="text-gradient font-display text-6xl font-bold tracking-tight sm:text-7xl">
-          404
-        </span>
-
-        <h1 className="mt-6 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-          This page took a wrong turn
-        </h1>
-
-        <p className="mx-auto mt-3 max-w-sm text-base leading-relaxed text-muted">
-          The link you followed doesn&apos;t exist here. Let&apos;s get you back
-          to something real.
-        </p>
-
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-white shadow-accent transition-colors duration-200 hover:bg-accent-ink"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>Back home</span>
-          </Link>
-
-          <Link
-            href="/projects"
-            className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-5 py-3 text-sm font-semibold text-ink transition-colors duration-200 hover:border-accent hover:bg-accent-soft hover:text-accent-ink"
-          >
-            <span>See the work</span>
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-      </div>
+    <div className="mx-auto flex min-h-[75svh] w-full max-w-[1200px] flex-col justify-center px-5 sm:px-8">
+      <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-faint">
+        404 / Off the grid
+      </p>
+      <h1 className="mt-6 font-display text-[clamp(2.8rem,8vw,6rem)] leading-[1] text-paper">
+        This page <em className="italic text-ember">doesn&apos;t</em> exist.
+      </h1>
+      <p className="mt-6 max-w-md text-base leading-relaxed text-mist">
+        The link is broken or the page has moved. Everything worth finding
+        lives one click away.
+      </p>
+      <Link
+        href="/"
+        data-cursor="invert"
+        className="mt-10 inline-flex w-fit items-center gap-2.5 rounded-full bg-paper px-7 py-3.5 text-sm font-semibold text-void transition-colors duration-300 hover:bg-ember"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Back home
+      </Link>
     </div>
   );
 }

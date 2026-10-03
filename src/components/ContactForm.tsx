@@ -1,298 +1,133 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Check, CheckCircle2, ChevronDown, Send } from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, Check } from "lucide-react";
 import { personalInfo } from "@/data/portfolio";
-import { cn } from "@/lib/utils";
 
-const inputClass =
-  "w-full rounded-xl border border-line bg-surface-2 px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-faint focus:border-accent focus:bg-white";
+const FIELD_CLASSES =
+  "w-full rounded-xl border border-line bg-ink/60 px-4 py-3.5 text-sm text-paper placeholder:text-faint transition-colors duration-300 focus:border-ember focus:outline-none";
 
-const labelClass = "mb-2 block text-sm font-medium text-ink";
-
-const SUBJECTS = [
-  { value: "Full Stack Web App", label: "Full Stack Web Development" },
-  { value: "AI / ML Integration", label: "AI / ML & Agent Integration" },
-  { value: "Backend / API", label: "Backend & API Architecture" },
-  { value: "General Inquiry", label: "Freelance / General Inquiry" }
-];
-
-/* ------------------------------------------------------------------ */
-/* Custom dropdown — fully clickable and keyboard accessible           */
-/* ------------------------------------------------------------------ */
-function SubjectSelect({
-  value,
-  onChange
-}: {
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const [highlighted, setHighlighted] = useState(() =>
-    Math.max(0, SUBJECTS.findIndex((s) => s.value === value))
-  );
-  const containerRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-
-  const selected = SUBJECTS.find((s) => s.value === value) ?? SUBJECTS[0];
-
-  // Close when clicking anywhere outside the dropdown.
-  useEffect(() => {
-    if (!open) return;
-
-    const handlePointerDown = (event: PointerEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
-      ) {
-        setOpen(false);
-      }
-    };
-
-    document.addEventListener("pointerdown", handlePointerDown);
-    return () => document.removeEventListener("pointerdown", handlePointerDown);
-  }, [open]);
-
-  const commit = (index: number) => {
-    onChange(SUBJECTS[index].value);
-    setHighlighted(index);
-    setOpen(false);
-    triggerRef.current?.focus();
-  };
-
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
-    switch (event.key) {
-      case "ArrowDown":
-      case "ArrowUp": {
-        event.preventDefault();
-        if (!open) {
-          setOpen(true);
-          return;
-        }
-        const delta = event.key === "ArrowDown" ? 1 : -1;
-        setHighlighted(
-          (prev) => (prev + delta + SUBJECTS.length) % SUBJECTS.length
-        );
-        break;
-      }
-      case "Enter":
-      case " ": {
-        event.preventDefault();
-        if (open) {
-          commit(highlighted);
-        } else {
-          setHighlighted(
-            Math.max(
-              0,
-              SUBJECTS.findIndex((s) => s.value === value)
-            )
-          );
-          setOpen(true);
-        }
-        break;
-      }
-      case "Escape": {
-        if (open) {
-          event.preventDefault();
-          setOpen(false);
-        }
-        break;
-      }
-      case "Tab": {
-        setOpen(false);
-        break;
-      }
-    }
-  };
-
-  return (
-    <div ref={containerRef} className="relative">
-      <button
-        ref={triggerRef}
-        id="contact-subject"
-        type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        onKeyDown={handleKeyDown}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-controls="contact-subject-options"
-        className={cn(
-          inputClass,
-          "flex cursor-pointer items-center justify-between gap-3 text-left",
-          open ? "border-accent bg-white" : "hover:border-accent hover:bg-surface"
-        )}
-      >
-        <span className="truncate">{selected.label}</span>
-        <ChevronDown
-          className={cn(
-            "h-4 w-4 shrink-0 text-muted transition-transform duration-200",
-            open && "rotate-180"
-          )}
-        />
-      </button>
-
-      {open && (
-        <ul
-          id="contact-subject-options"
-          role="listbox"
-          aria-labelledby="contact-subject"
-          className="absolute z-30 mt-2 w-full overflow-hidden rounded-xl border border-line bg-white p-1 shadow-lift"
-        >
-          {SUBJECTS.map((option, index) => {
-            const isSelected = option.value === value;
-            const isHighlighted = index === highlighted;
-
-            return (
-              <li
-                key={option.value}
-                role="option"
-                aria-selected={isSelected}
-                onMouseEnter={() => setHighlighted(index)}
-                onClick={() => commit(index)}
-                className={cn(
-                  "flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3.5 py-2.5 text-sm transition-colors",
-                  isSelected ? "font-semibold text-ink" : "text-muted",
-                  isHighlighted && "bg-accent-soft text-accent-ink"
-                )}
-              >
-                <span>{option.label}</span>
-                {isSelected && <Check className="h-4 w-4 shrink-0 text-accent" />}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Contact form                                                        */
-/* ------------------------------------------------------------------ */
+/**
+ * Front-end-only contact form. With no backend, submitting composes a
+ * prefilled email in the visitor's own mail client — nothing is stored,
+ * posted or tracked anywhere. WhatsApp covers people who prefer chat.
+ */
 export function ContactForm() {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    subject: SUBJECTS[0].value,
-    message: ""
-  });
-  const [submitted, setSubmitted] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [sent, setSent] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
 
-    setTimeout(() => {
-      setLoading(false);
-      setSubmitted(true);
-
-      const subject = encodeURIComponent(
-        `[Inquiry: ${formData.subject}] from ${formData.name}`
-      );
-      const body = encodeURIComponent(
-        `Name: ${formData.name}\nEmail: ${formData.email}\nTopic: ${formData.subject}\n\nMessage:\n${formData.message}`
-      );
-      window.location.href = `mailto:${personalInfo.email}?subject=${subject}&body=${body}`;
-    }, 400);
+    const subject = encodeURIComponent(`Project enquiry — ${name}`);
+    const body = encodeURIComponent(
+      `Hi Arpit,\n\n${message}\n\n— ${name}\n${email}`
+    );
+    window.location.href = `mailto:${personalInfo.email}?subject=${subject}&body=${body}`;
+    setSent(true);
   };
 
-  if (submitted) {
-    return (
-      <div className="rounded-3xl border border-line bg-surface p-10 text-center shadow-soft">
-        <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-accent-soft">
-          <CheckCircle2 className="h-6 w-6 text-accent-ink" />
-        </div>
-        <h3 className="mt-5 font-display text-xl font-semibold tracking-tight text-ink">
-          Your message is ready
-        </h3>
-        <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
-          An email draft to {personalInfo.email} has been opened. I usually
-          reply within 24 hours.
-        </p>
-        <button
-          type="button"
-          onClick={() => setSubmitted(false)}
-          className="mt-6 cursor-pointer rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-ink hover:shadow-accent"
-        >
-          Send another
-        </button>
-      </div>
-    );
-  }
-
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="space-y-5 rounded-3xl border border-line bg-surface p-6 shadow-soft sm:p-8"
-    >
-      <div className="grid gap-5 sm:grid-cols-2">
+    <form onSubmit={handleSubmit} className="rounded-3xl border border-line bg-ink/40 p-7 sm:p-10">
+      <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-faint">
+        Write directly
+      </p>
+
+      <div className="mt-7 grid gap-6 sm:grid-cols-2">
         <div>
-          <label htmlFor="contact-name" className={labelClass}>
-            Your name
+          <label
+            htmlFor="contact-name"
+            className="mb-2.5 block font-mono text-[10px] uppercase tracking-[0.18em] text-mist"
+          >
+            Name
           </label>
           <input
             id="contact-name"
+            name="name"
             type="text"
             required
-            value={formData.name}
-            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-            placeholder="Jane Doe"
-            className={inputClass}
+            autoComplete="name"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder="Your name"
+            className={FIELD_CLASSES}
           />
         </div>
-
         <div>
-          <label htmlFor="contact-email" className={labelClass}>
+          <label
+            htmlFor="contact-email"
+            className="mb-2.5 block font-mono text-[10px] uppercase tracking-[0.18em] text-mist"
+          >
             Email
           </label>
           <input
             id="contact-email"
+            name="email"
             type="email"
             required
-            value={formData.email}
-            onChange={(e) =>
-              setFormData({ ...formData, email: e.target.value })
-            }
+            autoComplete="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
             placeholder="you@company.com"
-            className={inputClass}
+            className={FIELD_CLASSES}
           />
         </div>
       </div>
 
-      <div>
-        <span className={labelClass}>What do you need?</span>
-        <SubjectSelect
-          value={formData.subject}
-          onChange={(subject) => setFormData({ ...formData, subject })}
-        />
-      </div>
-
-      <div>
-        <label htmlFor="contact-message" className={labelClass}>
-          Project details
+      <div className="mt-6">
+        <label
+          htmlFor="contact-message"
+          className="mb-2.5 block font-mono text-[10px] uppercase tracking-[0.18em] text-mist"
+        >
+          Message
         </label>
         <textarea
           id="contact-message"
+          name="message"
           required
           rows={5}
-          value={formData.message}
-          onChange={(e) =>
-            setFormData({ ...formData, message: e.target.value })
-          }
-          placeholder="Tell me about your project, goals, and timeline…"
-          className={`${inputClass} resize-y`}
+          value={message}
+          onChange={(event) => setMessage(event.target.value)}
+          placeholder="What are you building, and when does it need to ship?"
+          className={`${FIELD_CLASSES} resize-y`}
         />
       </div>
 
-      <button
-        type="submit"
-        disabled={loading}
-        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-accent py-3.5 text-sm font-semibold text-white shadow-accent transition-colors duration-200 hover:bg-accent-ink disabled:opacity-50"
-      >
-        <Send className="h-4 w-4" />
-        <span>{loading ? "Preparing…" : "Send message"}</span>
-      </button>
+      <div className="mt-8 flex flex-wrap items-center gap-4">
+        <button
+          type="submit"
+          data-cursor="invert"
+          className="inline-flex items-center gap-2.5 rounded-full bg-paper px-7 py-3.5 text-sm font-semibold text-void transition-colors duration-300 hover:bg-ember"
+        >
+          Send message
+          <ArrowRight className="h-4 w-4" />
+        </button>
+
+        {sent && (
+          <p className="flex items-center gap-2 font-mono text-[11px] tracking-[0.04em] text-mist" role="status">
+            <Check className="h-3.5 w-3.5 text-ember" aria-hidden="true" />
+            Opening your mail app — nothing is stored on this site.
+          </p>
+        )}
+      </div>
+
+      <p className="mt-6 border-t border-line pt-5 text-xs leading-relaxed text-faint">
+        This form has no backend by design: it composes an email in your own
+        mail client with everything prefilled. Prefer chat?{" "}
+        <a
+          href={personalInfo.whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-cursor="brand"
+          data-cursor-brand="whatsapp"
+          className="text-paper underline-offset-4 hover:underline"
+        >
+          Message on WhatsApp
+        </a>
+        .
+      </p>
     </form>
   );
 }

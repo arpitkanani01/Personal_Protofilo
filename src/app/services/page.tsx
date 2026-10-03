@@ -1,186 +1,100 @@
+import type { Metadata } from "next";
+import { Fragment } from "react";
 import Link from "next/link";
-import { services, faqs } from "@/data/portfolio";
-import { PageHeader } from "@/components/PageHeader";
-import { SectionHeader } from "@/components/SectionHeader";
-import { PageBackdrop } from "@/components/PageBackdrop";
-import { ProcessSteps } from "@/components/ProcessSteps";
-import { Reveal } from "@/components/Reveal";
-import { TouchLink } from "@/components/TouchLink";
-import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { SectionHeader } from "@/components/ui/SectionHeader";
+import { Reveal } from "@/components/ui/Reveal";
+import { ProcessFlow } from "@/components/ProcessFlow";
+import { services } from "@/data/portfolio";
 
-export const metadata = {
-  title: "Services | Arpit Kanani — Full Stack & AI/ML Engineer",
+export const metadata: Metadata = {
+  title: "Services",
   description:
-    "Web development, AI/ML integration, and backend engineering services."
+    "Full stack web development, AI/ML and agent integration, backend & API architecture, and performance optimisation — from scope to deployment."
 };
-
-const workProcess = [
-  {
-    step: "01",
-    title: "Discovery",
-    copy: "Understanding requirements, constraints, and the shape of the problem."
-  },
-  {
-    step: "02",
-    title: "Architecture",
-    copy: "Designing schemas, API contracts, and the technology stack."
-  },
-  {
-    step: "03",
-    title: "Development",
-    copy: "Clean implementation with regular, visible progress."
-  },
-  {
-    step: "04",
-    title: "Deployment",
-    copy: "Testing, performance work, and a production launch."
-  }
-];
 
 export default function ServicesPage() {
   return (
-    <div className="relative overflow-hidden">
-      <PageBackdrop height="680px" />
+    <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8">
+      <PageHeader
+        index="03"
+        kicker="Services"
+        lines={[
+          "Ways we can",
+          <Fragment key="accent">
+            <em className="italic text-ember">build</em> together.
+          </Fragment>
+        ]}
+        lede="Four disciplines, each with concrete deliverables rather than vague promises. One person, end to end — no hand-off gaps."
+      />
 
-      <div className="relative mx-auto max-w-5xl px-4 pb-16 sm:px-6 lg:px-8">
-        <PageHeader
-          eyebrow="Services"
-          title="Services"
-          description="Engineering services for startups, agencies, and product teams."
-        />
-
-        {/* Service modules */}
-        <section>
-          <Reveal>
-            <SectionHeader
-              eyebrow="Capabilities"
-              title="What I offer"
-              description="Four disciplines, each with concrete deliverables rather than vague promises."
-            />
-          </Reveal>
-
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            {services.map((service, index) => (
-              <Reveal key={service.number} delay={index * 80}>
-                <div className="card-quiet flex h-full flex-col justify-between rounded-3xl border border-line bg-surface p-7 shadow-soft">
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-gradient font-display text-3xl font-bold">
-                        {service.number}
-                      </span>
-                      <span className="rounded-full border border-line bg-surface-2 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-faint">
-                        module
-                      </span>
-                    </div>
-
-                    <h3 className="mt-4 font-display text-xl font-semibold tracking-tight text-ink">
-                      {service.title}
-                    </h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-muted">
-                      {service.description}
-                    </p>
-
-                    <ul className="mt-6 space-y-2.5">
-                      {service.deliverables.map((item) => (
-                        <li
-                          key={item}
-                          className="flex items-center gap-2.5 text-sm text-muted"
-                        >
-                          <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-accent-soft">
-                            <Check className="h-3 w-3 text-accent-ink" />
-                          </span>
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="mt-7 border-t border-line pt-5">
-                    <Link
-                      href="/contact"
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent transition-colors hover:text-accent-ink"
-                    >
-                      <span>Enquire about this</span>
-                      <ArrowRight className="h-4 w-4" />
-                    </Link>
-                  </div>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </section>
-
-        {/* Process */}
-        <section className="pt-20">
-          <Reveal>
-            <SectionHeader
-              eyebrow="Process"
-              title="From concept to production"
-              description="Four stages, so you always know where a project stands."
-            />
-          </Reveal>
-
-          <div className="max-w-3xl">
-            <ProcessSteps steps={workProcess} />
-          </div>
-        </section>
-
-        {/* FAQ */}
-        <section className="pt-20">
-          <Reveal>
-            <SectionHeader eyebrow="FAQ" title="Common questions" />
-          </Reveal>
-
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {faqs.map((faq, index) => (
-              <Reveal key={faq.question} delay={index * 80}>
-                <div className="card-quiet h-full rounded-2xl border border-line bg-surface p-6 shadow-soft">
-                  <h3 className="font-display text-base font-semibold tracking-tight text-ink">
-                    {faq.question}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">
-                    {faq.answer}
-                  </p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </section>
-
-        {/* CTA */}
-        <Reveal className="pt-20">
-          <section className="relative overflow-hidden rounded-3xl bg-ink px-8 py-12 sm:px-12">
-            <div
-              className="bg-grid-dark pointer-events-none absolute inset-0 opacity-70"
-              aria-hidden="true"
-            />
-            <div
-              className="pointer-events-none absolute -bottom-24 left-10 h-64 w-64 rounded-full bg-accent/30 blur-3xl"
-              aria-hidden="true"
-            />
-
-            <div className="relative flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
-              <div>
-                <h2 className="font-display text-2xl font-bold tracking-tight text-white">
-                  Need something built?
-                </h2>
-                <p className="mt-2 text-sm text-white/60">
-                  Tell me about the requirements and I&apos;ll come back with a
-                  plan.
-                </p>
+      {/* Services */}
+      <div className="grid gap-5 sm:grid-cols-2 sm:gap-6">
+        {services.map((service, index) => (
+          <Reveal key={service.number} delay={(index % 2) * 0.08}>
+            <article
+              data-cursor="link"
+              className="group flex h-full flex-col rounded-3xl border border-line bg-ink/50 p-8 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:border-line-strong hover:bg-ink sm:p-10"
+            >
+              <div className="flex items-baseline justify-between">
+                <span className="font-mono text-sm tracking-[0.14em] text-faint transition-colors duration-500 group-hover:text-ember">
+                  {service.number}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="h-1.5 w-1.5 rounded-full bg-line-strong transition-colors duration-500 group-hover:bg-ember"
+                />
               </div>
-
-              <TouchLink
-                href="/contact"
-                className="btn-primary shrink-0"
-              >
-                <span className="relative z-10">Get in touch</span>
-                <ArrowUpRight className="relative z-10 h-4 w-4" />
-              </TouchLink>
-            </div>
-          </section>
-        </Reveal>
+              <h2 className="mt-8 font-display text-3xl leading-tight text-paper sm:text-4xl">
+                {service.title}
+              </h2>
+              <p className="mt-4 text-[15px] leading-relaxed text-mist">
+                {service.description}
+              </p>
+              <ul className="mt-8 space-y-2.5 border-t border-line pt-6">
+                {service.deliverables.map((deliverable) => (
+                  <li
+                    key={deliverable}
+                    className="flex items-baseline gap-3 font-mono text-[12px] tracking-[0.02em] text-mist"
+                  >
+                    <span aria-hidden="true" className="text-ember">+</span>
+                    {deliverable}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          </Reveal>
+        ))}
       </div>
+
+      {/* Process */}
+      <div className="mt-24 sm:mt-32">
+        <SectionHeader
+          index="04"
+          kicker="Process"
+          title={<>How work <em className="italic text-ember">runs.</em></>}
+          description="The same four stages on every engagement — you always know where things stand and what happens next."
+        />
+        <ProcessFlow />
+      </div>
+
+      {/* CTA */}
+      <Reveal className="mt-24 sm:mt-32">
+        <div className="flex flex-col items-start justify-between gap-6 border-t border-line pt-10 sm:flex-row sm:items-center">
+          <p className="font-display text-3xl text-paper sm:text-4xl">
+            Start with a <em className="italic text-ember">scope.</em>
+          </p>
+          <Link
+            href="/contact"
+            data-cursor="invert"
+            className="inline-flex items-center gap-2.5 rounded-full bg-paper px-7 py-3.5 text-sm font-semibold text-void transition-colors duration-300 hover:bg-ember"
+          >
+            Start a conversation
+            <ArrowUpRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </Reveal>
     </div>
   );
 }

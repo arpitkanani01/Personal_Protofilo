@@ -27,10 +27,30 @@ export interface Service {
   deliverables: string[];
 }
 
+export interface ProcessStep {
+  index: string;
+  title: string;
+  copy: string;
+}
+
 export interface ExperienceItem {
   period: string;
   role: string;
   company: string;
   location: string;
   description: string;
+}
+
+export interface StackGroup {
+  key: string;
+  label: string;
+  items: string[];
+}
+
+export interface Stat {
+  /** Raw number the counter animates towards, e.g. 10 */
+  value: number;
+  /** Rendered after the number: "+", "%", … */
+  suffix: string;
+  label: string;
 }
