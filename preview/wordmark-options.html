@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Footer wordmark — hover options (preview only)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --void: #f6f4ef;
+    --ink: #16130e;
+    --mist: #5b564d;
+    --faint: #676156;
+    --ember: #bd2700;
+    --line: rgba(22, 19, 14, 0.1);
+    --stroke: rgba(22, 19, 14, 0.88);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--void);
+    color: var(--ink);
+    font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  header { max-width: 1080px; margin: 0 auto; padding: 56px 24px 40px; }
+  header h1 { font-size: clamp(1.6rem, 4vw, 2.6rem); font-weight: 500; letter-spacing: -0.01em; }
+  header h1 em { font-style: italic; color: var(--ember); }
+  header p { margin-top: 14px; max-width: 62ch; font-size: 15px; line-height: 1.7; color: var(--mist); }
+  header .mono { display: block; margin-bottom: 18px; color: var(--ember); }
+
+  .strip { border-top: 1px solid var(--line); }
+  .strip-inner { max-width: 1080px; margin: 0 auto; padding: 34px 24px 40px; }
+  .strip-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .strip-head .num { color: var(--ember); margin-right: 10px; }
+  .strip-head .desc { font-size: 13.5px; color: var(--mist); max-width: 52ch; line-height: 1.6; }
+
+  .demo-btn {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 7px 16px;
+    cursor: pointer;
+    transition: background-color .25s ease, color .25s ease, border-color .25s ease;
+  }
+  .demo-btn:hover { background: var(--ink); color: var(--void); border-color: var(--ink); }
+  .demo-btn:focus-visible { outline: 2px solid var(--ember); outline-offset: 3px; }
+  .demo-btn:disabled { opacity: .45; cursor: default; }
+  .demo-btn:disabled:hover { background: transparent; color: var(--ink); border-color: var(--line); }
+
+  /* ---- the wordmark itself (shared by all variants) ------------------- */
+  .wm-wrap { position: relative; margin-top: 26px; touch-action: pan-y; }
+  .wm {
+    font-family: "Space Grotesk", ui-sans-serif, sans-serif;
+    font-weight: 700;
+    font-size: clamp(44px, 9.4vw, 122px);
+    line-height: 0.9;
+    letter-spacing: 0.02em;
+    text-align: center;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .wm.outline { color: var(--ink); }
+  @supports (-webkit-text-stroke: 1px #000) {
+    .wm.outline { color: transparent; -webkit-text-stroke: max(1px, 0.013em) var(--stroke); }
+  }
+  .wm.fill-layer {
+    position: absolute; inset: 0; pointer-events: none;
+    mask-image: radial-gradient(circle var(--fr, 0px) at var(--fx, 50%) var(--fy, 50%), #000 calc(var(--fr, 0px) - 1px), transparent var(--fr, 0px));
+    -webkit-mask-image: radial-gradient(circle var(--fr, 0px) at var(--fx, 50%) var(--fy, 50%), #000 calc(var(--fr, 0px) - 1px), transparent var(--fr, 0px));
+  }
+  @supports not (mask-image: radial-gradient(black, white)) {
+    .wm.fill-layer { display: none; }
+  }
+
+  /* 02 — ember underlight: the lens reveals glowing ember letters */
+  .fill-ember { color: var(--ember); text-shadow: 0 0 26px rgba(189, 39, 0, 0.4); }
+
+  /* 03 — weight swell: per-letter spans, width locked so weight never shifts layout */
+  .wm.weight span {
+    display: inline-block;
+    text-align: center;
+    color: transparent;
+    -webkit-text-stroke: max(1px, 0.013em) var(--stroke);
+    will-change: font-variation-settings;
+  }
+  .wm.weight { font-weight: normal; }
+
+  footer.page-foot { max-width: 1080px; margin: 0 auto; padding: 40px 24px 72px; border-top: 1px solid var(--line); }
+  footer.page-foot p { font-size: 14px; line-height: 1.7; color: var(--mist); max-width: 66ch; }
+  footer.page-foot .mono { display: block; margin-bottom: 12px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .demo-btn { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="mono">Preview only — the live site is untouched</span>
+  <h1>The footer name, four ways to <em>ink it</em>.</h1>
+  <p>Move your cursor across each wordmark (or press its ▶ demo button). All four keep
+     the current engineering contract when wired into the real component: the rAF loop
+     parks itself when settled, the touch wave plays once on scroll-in,
+     <code>prefers-reduced-motion</code> gets a static outline, and the custom
+     cursor integration stays exactly as it is.</p>
+</header>
+
+<!-- 01 — baseline: what ships today -->
+<section class="strip">
+  <div class="strip-inner">
+    <div class="strip-head">
+      <p class="mono"><span class="num">01</span>Current — lens fill</p>
+      <p class="demo-btn-wrap"><button class="demo-btn" data-demo="baseline">▶ Demo</button></p>
+      <p class="desc">What ships today: a soft circle of solid letters follows the cursor. Shown here so you can judge the upgrades against it.</p>
+    </div>
+    <div class="wm-wrap" id="wm-baseline">
+      <p class="wm outline" aria-hidden="true">ARPIT KANANI</p>
+      <p class="wm fill-layer" aria-hidden="true">ARPIT KANANI</p>
+    </div>
+  </div>
+</section>
+
+<!-- 02 — ember underlight -->
+<section class="strip">
+  <div class="strip-inner">
+    <div class="strip-head">
+      <p class="mono"><span class="num">02</span>Ember underlight</p>
+      <p class="demo-btn-wrap"><button class="demo-btn" data-demo="ember">▶ Demo</button></p>
+      <p class="desc">Same lens, but the letters it reveals are the brand ember with a warm halo — like a lamp glowing under tracing paper. Your accent colour finally lives in the wordmark.</p>
+    </div>
+    <div class="wm-wrap" id="wm-ember">
+      <p class="wm outline" aria-hidden="true">ARPIT KANANI</p>
+      <p class="wm fill-layer fill-ember" aria-hidden="true">ARPIT KANANI</p>
+    </div>
+  </div>
+</section>
+
+<!-- 03 — weight swell (variable font) -->
+<section class="strip">
+  <div class="strip-inner">
+    <div class="strip-head">
+      <p class="mono"><span class="num">03</span>Weight swell — proximity inking</p>
+      <p class="demo-btn-wrap"><button class="demo-btn" data-demo="weight">▶ Demo</button></p>
+      <p class="desc">Space Grotesk is a variable font, so letters literally get heavier as you approach — and ink themselves solid at the cursor. Typography-native, no masks. Letter widths are locked at the bold measurement so nothing shifts.</p>
+    </div>
+    <div class="wm-wrap" id="wm-weight">
+      <p class="wm weight outline" aria-hidden="true" data-text="ARPIT KANANI">ARPIT KANANI</p>
+    </div>
+  </div>
+</section>
+
+<!-- 04 — comet trail -->
+<section class="strip">
+  <div class="strip-inner">
+    <div class="strip-head">
+      <p class="mono"><span class="num">04</span>Comet trail</p>
+      <p class="demo-btn-wrap"><button class="demo-btn" data-demo="comet">▶ Demo</button></p>
+      <p class="desc">The lens gains two lagging echoes with softer radii — sweeping the name drags a fading tail behind the fill, like a brush loaded with ink. Rest and settle behaviour identical to today.</p>
+    </div>
+    <div class="wm-wrap" id="wm-comet">
+      <p class="wm outline" aria-hidden="true">ARPIT KANANI</p>
+      <p class="wm fill-layer" aria-hidden="true" style="opacity:.3">ARPIT KANANI</p>
+      <p class="wm fill-layer" aria-hidden="true" style="opacity:.55">ARPIT KANANI</p>
+      <p class="wm fill-layer" aria-hidden="true">ARPIT KANANI</p>
+    </div>
+  </div>
+</section>
+
+<footer class="page-foot">
+  <span class="mono">How to choose</span>
+  <p>Pick a number — or a mix (03+02 is a striking pair: heavy ember letters inside the
+     swell). I'll wire the winner into <code>FooterWordmark.tsx</code> and
+     <code>globals.css</code> with the same care as the current build: parked rAF loops,
+     one cursor system, touch wave, reduced-motion static, and no layout shift.</p>
+</footer>
+
+<script>
+(() => {
+  "use strict";
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const registry = {};
+
+  /* Shared engine for the mask-lens variants (01, 02, 04).
+     Each layer has its own radius and easing stiffness; the loop parks
+     itself once every layer settles — same as the shipped component. */
+  function makeLens(wrap, layers) {
+    const st = layers.map(({ el, r, kx, kr }) => ({
+      el, r, kx, kr, x: 0, y: 0, tx: 0, ty: 0, tr: 0, cr: 0
+    }));
+    let raf = 0, last = 0;
+
+    const paint = (s) => {
+      s.el.style.setProperty("--fx", s.x.toFixed(1) + "px");
+      s.el.style.setProperty("--fy", s.y.toFixed(1) + "px");
+      s.el.style.setProperty("--fr", Math.max(s.cr, 0).toFixed(1) + "px");
+    };
+    const settled = (s) =>
+      Math.abs(s.tr - s.cr) < 0.2 &&
+      (s.tr === 0 || (Math.abs(s.tx - s.x) < 0.2 && Math.abs(s.ty - s.y) < 0.2));
+
+    const loop = (now) => {
+      const dt = Math.min(Math.max((now - last) / 1000, 1 / 240), 1 / 30);
+      last = now;
+      let done = true;
+      for (const s of st) {
+        s.x += (s.tx - s.x) * (1 - Math.exp(-s.kx * dt));
+        s.y += (s.ty - s.y) * (1 - Math.exp(-s.kx * dt));
+        s.cr += (s.tr - s.cr) * (1 - Math.exp(-s.kr * dt));
+        paint(s);
+        if (!settled(s)) done = false;
+      }
+      if (done) {
+        for (const s of st) { s.x = s.tx; s.y = s.ty; s.cr = s.tr; paint(s); }
+        raf = 0;
+        return;
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } };
+
+    const toLocal = (e) => {
+      const rect = st[0].el.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    };
+    const api = {
+      enter(e) { const p = toLocal(e); for (const s of st) { s.tx = p.x; s.ty = p.y; s.tr = s.r; } wake(); },
+      move(e)  { const p = toLocal(e); for (const s of st) { s.tx = p.x; s.ty = p.y; } wake(); },
+      leave()  { for (const s of st) s.tr = 0; wake(); }
+    };
+    if (!reduced) {
+      wrap.addEventListener("pointerenter", api.enter);
+      wrap.addEventListener("pointermove", api.move, { passive: true });
+      wrap.addEventListener("pointerleave", api.leave);
+    }
+    return api;
+  }
+
+  /* 03 — weight swell. Letters are spans; widths get locked to their bold
+     measurement so varying the weight axis never shifts layout. */
+  function makeWeight(wrap) {
+    const p = wrap.querySelector(".wm");
+    const text = p.dataset.text;
+    const letters = [];
+    p.textContent = "";
+    for (const ch of text) {
+      const s = document.createElement("span");
+      s.textContent = ch;
+      if (ch === " ") { s.style.whiteSpace = "pre"; p.appendChild(s); continue; }
+      p.appendChild(s);
+      letters.push({ el: s, w: 430, tw: 430, a: 0, ta: 0 });
+    }
+    const lock = () => {
+      p.style.fontVariationSettings = "'wght' 700";
+      for (const L of letters) L.el.style.width = "auto";
+      requestAnimationFrame(() => {
+        for (const L of letters) L.el.style.width = L.el.getBoundingClientRect().width + "px";
+        p.style.fontVariationSettings = "";
+      });
+    };
+    let ready = false;
+    document.fonts.ready.then(() => { lock(); ready = true; });
+
+    let raf = 0, last = 0, cx = -9999;
+    const R = 190; /* px — how far the swell reaches */
+
+    const loop = (now) => {
+      const dt = Math.min(Math.max((now - last) / 1000, 1 / 240), 1 / 30);
+      last = now;
+      const rect = p.getBoundingClientRect();
+      let done = true;
+      for (const L of letters) {
+        const r2 = L.el.getBoundingClientRect();
+        const centre = r2.left - rect.left + r2.width / 2;
+        const d = Math.abs(cx - centre);
+        const t = Math.max(0, 1 - d / R);
+        const ease = t * t * (3 - 2 * t);
+        L.tw = 430 + ease * 270;      /* 430 → 700 */
+        L.ta = ease;                   /* transparent → solid ink */
+        L.w += (L.tw - L.w) * (1 - Math.exp(-14 * dt));
+        L.a += (L.ta - L.a) * (1 - Math.exp(-14 * dt));
+        L.el.style.fontVariationSettings = "'wght' " + L.w.toFixed(1);
+        L.el.style.color = "rgba(22,19,14," + L.a.toFixed(3) + ")";
+        if (Math.abs(L.tw - L.w) > 0.5 || Math.abs(L.ta - L.a) > 0.004) done = false;
+      }
+      if (done && cx < 0) { raf = 0; return; }
+      raf = requestAnimationFrame(loop);
+    };
+    const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } };
+
+    const toLocal = (e) => {
+      const rect = p.getBoundingClientRect();
+      return e.clientX - rect.left;
+    };
+    const api = {
+      enter(e) { if (!ready) return; cx = toLocal(e); wake(); },
+      move(e)  { if (!ready) return; cx = toLocal(e); wake(); },
+      leave()  { cx = -9999; wake(); }
+    };
+    if (!reduced) {
+      wrap.addEventListener("pointerenter", api.enter);
+      wrap.addEventListener("pointermove", api.move, { passive: true });
+      wrap.addEventListener("pointerleave", api.leave);
+    }
+    return api;
+  }
+
+  registry.baseline = makeLens(document.getElementById("wm-baseline"), [
+    { el: document.querySelector("#wm-baseline .fill-layer"), r: 55, kx: 20, kr: 11 }
+  ]);
+  registry.ember = makeLens(document.getElementById("wm-ember"), [
+    { el: document.querySelector("#wm-ember .fill-layer"), r: 72, kx: 20, kr: 11 }
+  ]);
+  registry.weight = makeWeight(document.getElementById("wm-weight"));
+  registry.comet = makeLens(document.getElementById("wm-comet"), [
+    { el: document.querySelector("#wm-comet .fill-layer:nth-of-type(2)"), r: 30, kx: 5,  kr: 7 },
+    { el: document.querySelector("#wm-comet .fill-layer:nth-of-type(3)"), r: 42, kx: 9,  kr: 9 },
+    { el: document.querySelector("#wm-comet .fill-layer:nth-of-type(4)"), r: 55, kx: 20, kr: 11 }
+  ]);
+
+  /* Demo sweeps run the exact same code path as a real pointer. */
+  let sweeping = false;
+  document.querySelectorAll(".demo-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (reduced || sweeping) return;
+      sweeping = true;
+      const api = registry[btn.dataset.demo];
+      const wrap = btn.closest(".strip-inner").querySelector(".wm-wrap");
+      const rect = wrap.getBoundingClientRect();
+      const pad = rect.width * 0.08;
+      const y = rect.height * 0.52;
+      const synth = (x) => ({ clientX: rect.left + x, clientY: rect.top + y });
+      const start = performance.now();
+      const D = 1700;
+      api.enter(synth(pad));
+      const step = (now) => {
+        const t = Math.min((now - start) / D, 1);
+        const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        api.move(synth(pad + (rect.width - pad * 2) * eased));
+        if (t < 1) requestAnimationFrame(step);
+        else { api.leave(); sweeping = false; }
+      };
+      requestAnimationFrame(step);
+    });
+  });
+})();
+</script>
+</body>
+</html>

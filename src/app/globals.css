@@ -22,10 +22,15 @@
   --color-ink-2: #1a1816;
   --color-ink-3: #262320;
 
-  /* Type */
+  /* Type
+     Every foreground token below is tuned to clear WCAG 2.2 SC 1.4.3
+     (Contrast Minimum, AA) against the DARKEST surface it ever sits on
+     (--color-ink-3): paper 12.8:1, mist 6.2:1, faint 4.6:1, ember 5.1:1.
+     `faint` is used for 9-11px labels, so it must clear 4.5:1 — if you
+     re-tint any of these, re-check with `npm run security`. */
   --color-paper: #ece8df;
   --color-mist: #a8a29a;
-  --color-faint: #7d766d;
+  --color-faint: #928b82;
 
   /* Hairlines */
   --color-line: rgba(236, 232, 223, 0.09);
@@ -38,6 +43,10 @@
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-instrument), var(--font-inter), Georgia, serif;
+  --font-brand: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+
+  /* Scroll progress fill — change this one value to recolour the bar. */
+  --progress-color: var(--color-ember);
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo,
     monospace;
 
@@ -75,6 +84,7 @@
   THEME constant — "dark" restores the Warm Ink look exactly.
 */
 html.theme-light {
+  color-scheme: light;
   --color-void: #f6f4ef;
   --color-ink: #ffffff;
   --color-ink-2: #efece5;
@@ -82,13 +92,17 @@ html.theme-light {
 
   --color-paper: #16130e;
   --color-mist: #5b564d;
-  --color-faint: #767065;
+  --color-faint: #676156;
 
   --color-line: rgba(22, 19, 14, 0.1);
   --color-line-strong: rgba(22, 19, 14, 0.24);
 
-  --color-ember: #d9431c;
-  --color-ember-deep: #b53312;
+  /* Darker than the dark-theme ember on purpose: on light surfaces the
+     previous #d9431c sat at 3.3-4.0:1, which fails AA for the 10-11px
+     labels and button text it is used on. #bd2700 clears 4.6:1 on every
+     light surface (ink-3 is the worst case) while staying ember-red. */
+  --color-ember: #bd2700;
+  --color-ember-deep: #9c2000;
   --color-ember-soft: rgba(217, 67, 28, 0.1);
 
   --shadow-lift: 0 20px 50px -28px rgba(22, 19, 14, 0.2);
@@ -103,6 +117,8 @@ html.theme-light {
   html {
     color-scheme: dark;
     scroll-behavior: smooth;
+    scrollbar-color: var(--color-ink-3) var(--color-void);
+    scrollbar-width: thin;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -164,6 +180,41 @@ html.theme-light {
 }
 
 @layer utilities {
+  /* Policy-page prose. Hand-rolled instead of the Typography plugin:
+     one small rule beats a plugin dependency for four element selectors,
+     and it keeps the legal pages readable if the build is trimmed. */
+  .prose-legal p {
+    text-wrap: pretty;
+  }
+  .prose-legal strong {
+    color: var(--color-paper);
+    font-weight: 600;
+  }
+  .prose-legal a {
+    color: var(--color-paper);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .prose-legal a:hover {
+    text-decoration-thickness: 2px;
+  }
+  .prose-legal ul,
+  .prose-legal ol {
+    list-style: revert;
+    padding-left: 1.25rem;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .prose-legal li::marker {
+    color: var(--color-faint);
+  }
+  /* Inline <code> for statute names and section numbers */
+  .prose-legal code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    color: var(--color-paper);
+  }
+
   /* Display serif at its best: tight, tall lines */
   .font-display {
     font-weight: 400;
@@ -239,6 +290,25 @@ html.theme-light {
       "ss01" 0,
       "ss02" 0,
       "dlig" 0;
+  }
+
+  /*
+    Hover zoom for media (photos, generated artwork). The HOST clips
+    (overflow hidden + radius); the MEDIA scales from its centre, so
+    nothing overflows and layout never shifts. Transform + brightness
+    only; hover-capable pointers only; stills for reduced motion.
+  */
+  .media-zoom {
+    transform-origin: center;
+    transition:
+      transform 300ms cubic-bezier(0.33, 1, 0.68, 1),
+      filter 300ms cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .media-zoom-host:hover .media-zoom {
+      transform: scale(1.06);
+      filter: brightness(1.05);
+    }
   }
 
   /* Animated underline for inline text links */

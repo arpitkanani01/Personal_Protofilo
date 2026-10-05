@@ -13,6 +13,11 @@ const REACH = 220;
  * A static CSS lattice underneath is the floor: if JavaScript never runs,
  * or the visitor is on a touch device or prefers reduced motion, that
  * static layer is all they get. No loops, no battery spend.
+ *
+ * Eligibility (fine pointer, ≥768px, no reduced-motion preference) is
+ * re-checked whenever any of those media queries flip — rotating a
+ * device or changing the OS pointer setting correctly stops or starts
+ * the canvas instead of leaving it in a stale state.
  */
 export function PageField() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -23,16 +28,12 @@ export function PageField() {
     const staticLayer = staticRef.current;
     if (!canvas || !staticLayer) return;
 
-    if (
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      !window.matchMedia("(pointer: fine)").matches ||
-      !window.matchMedia("(min-width: 768px)").matches
-    ) {
-      return; // static CSS lattice stays visible
-    }
-
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
+
+    const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const fineQuery = window.matchMedia("(pointer: fine)");
+    const wideQuery = window.matchMedia("(min-width: 768px)");
 
     // Field colours come from the theme tokens, so the white trial
     // re-skins the canvas without touching this file.
@@ -80,15 +81,13 @@ export function PageField() {
       }
     };
 
-    resize();
-
-    let pointerX = width / 2;
-    let pointerY = height * 0.35;
-    let fieldX = pointerX;
-    let fieldY = pointerY;
+    let pointerX = 0;
+    let pointerY = 0;
+    let fieldX = 0;
+    let fieldY = 0;
     let seen = false;
     let frame = 0;
-    let running = true;
+    let active = false;
 
     const handleMove = (event: PointerEvent) => {
       if (event.pointerType === "touch") return;
@@ -144,19 +143,41 @@ export function PageField() {
       }
     };
 
-    const stop = () => {
-      running = false;
+    const startLoop = () => {
       window.cancelAnimationFrame(frame);
-    };
-    const start = () => {
-      if (running) return;
-      running = true;
       frame = window.requestAnimationFrame(paint);
     };
 
+    const activate = () => {
+      if (active) return;
+      active = true;
+      resize();
+      if (!seen) {
+        pointerX = width / 2;
+        pointerY = height * 0.35;
+        fieldX = pointerX;
+        fieldY = pointerY;
+      }
+      window.addEventListener("pointermove", handleMove, { passive: true });
+      // Canvas layer takes over from the static CSS lattice.
+      canvas.style.opacity = "1";
+      staticLayer.style.opacity = "0";
+      startLoop();
+    };
+
+    const deactivate = () => {
+      if (!active) return;
+      active = false;
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("pointermove", handleMove);
+      // The static CSS lattice is the floor again.
+      canvas.style.opacity = "0";
+      staticLayer.style.opacity = "1";
+    };
+
     const handleVisibility = () => {
-      if (document.hidden) stop();
-      else start();
+      if (document.hidden) window.cancelAnimationFrame(frame);
+      else if (active) startLoop();
     };
 
     let resizeFrame = 0;
@@ -165,22 +186,28 @@ export function PageField() {
       resizeFrame = window.requestAnimationFrame(resize);
     };
 
-    // Canvas layer takes over from the static CSS lattice.
-    canvas.style.opacity = "1";
-    staticLayer.style.opacity = "0";
+    const sync = () => {
+      if (!reducedQuery.matches && fineQuery.matches && wideQuery.matches) {
+        activate();
+      } else {
+        deactivate();
+      }
+    };
 
-    window.addEventListener("pointermove", handleMove, { passive: true });
     window.addEventListener("resize", handleResize);
     document.addEventListener("visibilitychange", handleVisibility);
-    frame = window.requestAnimationFrame(paint);
+    reducedQuery.addEventListener("change", sync);
+    fineQuery.addEventListener("change", sync);
+    wideQuery.addEventListener("change", sync);
+    sync();
 
     return () => {
-      stop();
-      window.removeEventListener("pointermove", handleMove);
       window.removeEventListener("resize", handleResize);
       document.removeEventListener("visibilitychange", handleVisibility);
-      canvas.style.opacity = "0";
-      staticLayer.style.opacity = "1";
+      reducedQuery.removeEventListener("change", sync);
+      fineQuery.removeEventListener("change", sync);
+      wideQuery.removeEventListener("change", sync);
+      deactivate();
     };
   }, []);
 

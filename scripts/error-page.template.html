@@ -1,0 +1,139 @@
+<!doctype html>
+<!--
+  Branded error page TEMPLATE. Rendered by scripts/render-htaccess.mjs into
+  out/errors/<code>.html and wired to Apache through the ErrorDocument
+  directives in scripts/htaccess.template.
+
+  Self-contained on purpose: no JavaScript, no external assets, inline
+  styles only — it has to render correctly even when the thing that broke
+  is the site itself. Colours and layout mirror the light theme of
+  src/app/globals.css ("Warm Ink"); type uses system fallbacks because the
+  site's fonts are emitted with build-hashed filenames a template cannot
+  predict. Placeholders are substituted at build time:
+
+    __CODE__ __LABEL__ __HEADLINE__ __MESSAGE__ __OWNER__
+    __BASE_PATH__ __CONTACT_BLOCK__
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="__LABEL__ (__CODE__) — this page could not be served.">
+  <title>__CODE__ — __LABEL__ | __OWNER__</title>
+  <style>
+    /* Warm Ink, light theme — tokens mirror src/app/globals.css. If you
+       re-tint the site, re-tint these six values to match. */
+    :root {
+      color-scheme: light;
+      --void: #f6f4ef;      /* page background  (--color-void)      */
+      --paper: #16130e;     /* primary type      (--color-paper)    */
+      --mist: #5b564d;      /* body copy         (--color-mist)     */
+      --faint: #676156;     /* small labels      (--color-faint)    */
+      --ember: #bd2700;     /* the one accent    (--color-ember)    */
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--void);
+      color: var(--paper);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    main { width: 100%; max-width: 640px; }
+
+    .kicker {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 400;
+      font-size: clamp(2.8rem, 8vw, 6rem);
+      line-height: 1;
+      letter-spacing: -0.01em;
+      margin-top: 24px;
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--ember);
+    }
+
+    .body {
+      margin-top: 24px;
+      max-width: 46ch;
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--mist);
+    }
+
+    .actions {
+      margin-top: 40px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 28px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--paper);
+      color: var(--void);
+      border-radius: 999px;
+      padding: 14px 28px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color 0.3s ease;
+    }
+
+    .btn:hover { background: var(--ember); color: #ffffff; }
+
+    .quiet {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      letter-spacing: 0.02em;
+      color: var(--ember);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .quiet:hover { color: var(--paper); }
+
+    a:focus-visible {
+      outline: 2px solid var(--ember);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="kicker">Error __CODE__ / __LABEL__</p>
+    <h1>__HEADLINE__</h1>
+    <p class="body">__MESSAGE__</p>
+    <div class="actions">
+      <a class="btn" href="__BASE_PATH__/">Back home</a>
+      __CONTACT_BLOCK__
+    </div>
+  </main>
+</body>
+</html>

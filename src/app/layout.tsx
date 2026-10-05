@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import { Inter, Instrument_Serif, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/nav/Navbar";
 import { Footer } from "@/components/Footer";
@@ -37,6 +37,14 @@ const instrument = Instrument_Serif({
 const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-jetbrains",
+  display: "swap"
+});
+
+/* Brand accent face — navbar logo + footer watermark only (variable font,
+   so 500/700 render from the same file). */
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-space-grotesk",
   display: "swap"
 });
 
@@ -89,7 +97,7 @@ const jsonLd = {
   "@type": "Person",
   name: personalInfo.name,
   jobTitle: personalInfo.title,
-  email: `mailto:${personalInfo.email}`,
+  email: personalInfo.email,
   address: {
     "@type": "PostalAddress",
     addressLocality: "Morbi",
@@ -105,7 +113,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${instrument.variable} ${jetbrains.variable}${THEME === "light" ? " theme-light" : ""}`}
+      className={`${inter.variable} ${instrument.variable} ${jetbrains.variable} ${spaceGrotesk.variable}${THEME === "light" ? " theme-light" : ""}`}
     >
       <body className="min-h-svh bg-void font-sans text-paper antialiased">
         <a

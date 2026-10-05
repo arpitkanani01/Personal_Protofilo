@@ -33,8 +33,16 @@ export function Counter({
 
   return (
     <span ref={ref} className={`tabular-nums ${className ?? ""}`}>
-      {display}
-      <span className="text-ember">{suffix}</span>
+      {/* The animated digits are decoration; crawlers, screen readers and
+          no-JS visitors always get the real figure. */}
+      <span aria-hidden="true">
+        {display}
+        <span className="text-ember">{suffix}</span>
+      </span>
+      <span className="sr-only">
+        {value}
+        {suffix}
+      </span>
     </span>
   );
 }

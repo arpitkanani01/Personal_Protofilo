@@ -4,6 +4,7 @@ import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { navigationLinks, personalInfo } from "@/data/portfolio";
+import { LegalNav } from "@/components/legal/LegalNav";
 import { AnimatedLines } from "@/components/ui/AnimatedLines";
 import { Reveal } from "@/components/ui/Reveal";
 import { FooterWordmark } from "@/components/FooterWordmark";
@@ -118,7 +119,10 @@ export function Footer() {
             </p>
             <ul className="mt-5 space-y-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-mist">
               <li>
-                <a href={`mailto:${personalInfo.email}`} className="link-line transition-colors hover:text-paper">
+                <a
+                  href={`mailto:${personalInfo.email}`}
+                  className="link-line normal-case tracking-[0.04em] transition-colors hover:text-paper"
+                >
                   {personalInfo.email}
                 </a>
               </li>
@@ -147,6 +151,14 @@ export function Footer() {
             </ul>
           </div>
         </div>
+      </div>
+
+      {/* Policy pages — deliberately out of the main navigation. They must
+          be reachable on every page (that is most of what makes them useful
+          for a visitor) without competing with the five real sections.
+          LegalNav marks the page you are reading with aria-current. */}
+      <div className="border-t border-line">
+        <LegalNav />
       </div>
 
       {/* Wordmark — hollow letters that fill under the cursor.

@@ -1,4 +1,10 @@
+import Image from "next/image";
 import { personalInfo, statistics } from "@/data/portfolio";
+
+/* next/image does not prepend basePath to public/ assets. Without this, the
+   XAMPP deploy requests origin-root /arpit.webp instead of
+   /portfolio/arpit.webp and the hero photo 404s on every visit. */
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 /**
  * The hero portrait: large circular frame with a thin soft ring, floating
@@ -8,14 +14,12 @@ import { personalInfo, statistics } from "@/data/portfolio";
  * global reduced-motion block keeps everything still for visitors who
  * ask for that.
  *
- * PHOTO PLACEHOLDER: this block is the swap point for the real photo.
- * Drop the file into /public (WebP or AVIF, ~800×800 for a crisp circle)
- * and replace the placeholder div below with:
- *
- *   <Image src="/arpit.webp" alt="Arpit Kanani" width={640} height={640}
- *          priority className="h-full w-full object-cover" />
- *
- * (The static export ships images unoptimized, so pre-export WebP/AVIF.)
+ * PHOTO: `public/arpit.webp` is a pre-cropped 1600×1600 half-body square
+ * (full head with headroom, down to the hands), displayed at ~330px —
+ * roughly 5× source, so it stays sharp on any display and is never
+ * upscaled. `object-cover` + `object-top` keep the head framed if the box
+ * aspect ever changes. The static export serves images as-is; re-export
+ * the WebP if the source photo is replaced.
  */
 
 /* Confirmed chip copy. `sm` chips hide on small screens so nothing
@@ -23,28 +27,28 @@ import { personalInfo, statistics } from "@/data/portfolio";
 const CHIPS = [
   {
     label: "React & TypeScript",
-    position: "-left-3 top-[9%] sm:-left-9",
+    position: "-left-3 top-[9%] sm:-left-9 lg:-left-5 xl:-left-9",
     duration: "4.6s",
     delay: "0s",
     showOnMobile: true
   },
   {
     label: "Node.js",
-    position: "-right-2 top-[24%] sm:-right-8",
+    position: "-right-2 top-[24%] sm:-right-8 lg:-right-3 xl:-right-8",
     duration: "5.4s",
     delay: "0.8s",
     showOnMobile: true
   },
   {
     label: "Python & FastAPI",
-    position: "-left-2 bottom-[26%] sm:-left-8",
+    position: "-left-2 bottom-[26%] sm:-left-8 lg:-left-5 xl:-left-8",
     duration: "5s",
     delay: "1.4s",
     showOnMobile: true
   },
   {
     label: "AI / ML",
-    position: "-right-3 bottom-[8%] sm:-right-9",
+    position: "-right-3 bottom-[8%] sm:-right-9 lg:-right-3 xl:-right-9",
     duration: "4.2s",
     delay: "2s",
     showOnMobile: true
@@ -55,19 +59,18 @@ const headline = statistics[0]; /* 10+ Projects built — the provided figure */
 
 export function HeroPhoto() {
   return (
-    <div className="relative mx-auto w-full max-w-[290px] sm:max-w-[330px]">
+    <div className="relative mx-auto w-full max-w-[290px] sm:max-w-[330px] lg:max-w-[290px] xl:max-w-[330px]">
       {/* Frame: thin soft outer ring + shadow, photo cropped to a circle */}
-      <div className="relative rounded-full border border-line bg-ink-2 p-2.5 shadow-lift">
+      <div className="media-zoom-host relative rounded-full border border-line bg-ink-2 p-2.5 shadow-lift">
         <div className="relative aspect-square overflow-hidden rounded-full">
-          {/* Placeholder until the real photo is provided */}
-          <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-ink-2 via-ink to-ink-2">
-            <span className="font-display text-7xl leading-none text-paper/25">
-              {personalInfo.monogram}
-            </span>
-            <span className="font-mono text-[9px] uppercase tracking-[0.22em] text-faint">
-              Photo coming soon
-            </span>
-          </div>
+          <Image
+            src={`${BASE_PATH}/arpit.webp`}
+            alt="Arpit Kanani, profile photo"
+            width={1600}
+            height={1600}
+            priority
+            className="media-zoom h-full w-full object-cover object-top"
+          />
         </div>
       </div>
 

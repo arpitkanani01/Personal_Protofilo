@@ -22,6 +22,8 @@ export function Navbar() {
   const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
   const firstMobileLink = useRef<HTMLAnchorElement | null>(null);
+  const hamburgerRef = useRef<HTMLButtonElement | null>(null);
+  const overlayRef = useRef<HTMLDivElement | null>(null);
 
   useMotionValueEvent(scrollY, "change", (y) => {
     const previous = scrollY.getPrevious() ?? 0;
@@ -33,7 +35,8 @@ export function Navbar() {
   const isCurrent = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
-  // Lock page scroll while the mobile menu is open.
+  // Lock page scroll while the mobile menu is open, trap Tab inside the
+  // overlay, and hand focus back to the hamburger when it closes.
   useEffect(() => {
     if (!open) return;
     const lenis = getLenis();
@@ -42,7 +45,30 @@ export function Navbar() {
     firstMobileLink.current?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const overlay = overlayRef.current;
+      if (!overlay) return;
+      const focusables = overlay.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled])'
+      );
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+      const inside = active instanceof Node && overlay.contains(active);
+
+      if (event.shiftKey && (active === first || !inside)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || !inside)) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", onKeyDown);
 
@@ -50,6 +76,8 @@ export function Navbar() {
       lenis?.start();
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKeyDown);
+      // Focus returns to the control that opened the menu.
+      hamburgerRef.current?.focus();
     };
   }, [open]);
 
@@ -75,14 +103,14 @@ export function Navbar() {
             data-cursor="link"
             className="flex shrink-0 items-center gap-[0.65rem] whitespace-nowrap rounded-full px-[0.5rem] py-[0.5rem]"
           >
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-paper font-mono text-[10px] font-semibold tracking-[0.06em] text-void">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-paper font-brand text-[11px] font-bold tracking-[0.04em] text-void">
               {personalInfo.monogram}
             </span>
             <span className="flex items-baseline gap-[0.35em]">
-              <span className="text-[15px] font-semibold tracking-[0.16em] text-paper">
+              <span className="font-brand text-[15px] font-bold text-paper">
                 Arpit
               </span>
-              <span className="text-[15px] font-normal tracking-[0.02em] text-faint">
+              <span className="font-brand text-[15px] font-medium tracking-[0.02em] text-faint">
                 Kanani
               </span>
             </span>
@@ -133,7 +161,20 @@ export function Navbar() {
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
 
+          {/* Compact CTA for the tablet band (768–1023px) — the full pill
+              would overflow the bar here, so a round arrow carries the
+              same destination until lg brings the pill back. */}
+          <Link
+            href="/contact"
+            aria-label="Let's work together"
+            data-cursor="invert"
+            className="ml-[1rem] mr-[0.2rem] hidden h-9 w-9 shrink-0 place-items-center rounded-full bg-paper text-void transition-colors duration-300 hover:bg-ember md:grid lg:hidden"
+          >
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+
           <button
+            ref={hamburgerRef}
             type="button"
             onClick={() => setOpen((value) => !value)}
             aria-expanded={open}
@@ -150,7 +191,11 @@ export function Navbar() {
       <AnimatePresence>
         {open && (
           <motion.div
+            ref={overlayRef}
             id="mobile-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

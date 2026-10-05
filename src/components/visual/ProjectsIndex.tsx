@@ -93,11 +93,8 @@ export function ProjectsIndex({ projects }: { projects: Project[] }) {
                 className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-ink/50 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:border-line-strong hover:bg-ink"
               >
                 {/* Artwork */}
-                <div className="relative h-52 shrink-0 overflow-hidden border-b border-line sm:h-60">
-                  <AbstractVisual
-                    seed={project.slug}
-                    className="h-full w-full transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.045]"
-                  />
+                <div className="media-zoom-host relative h-52 shrink-0 overflow-hidden border-b border-line sm:h-60">
+                  <AbstractVisual seed={project.slug} className="media-zoom h-full w-full" />
                   <span className="absolute left-4 top-4 rounded-full border border-line bg-void/70 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-mist backdrop-blur-sm">
                     {project.category} · {project.year}
                   </span>

@@ -86,6 +86,10 @@ export function Marquee({
           {items.map((item) => (
             <Item key={item} label={item} />
           ))}
+          {/* Doubled so a short stack still spans wide screens. */}
+          {items.map((item, index) => (
+            <Item key={`echo-${item}-${index}`} label={item} />
+          ))}
         </div>
       </div>
     );

@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AK brand lockup — Arpit Kanani</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700&display=swap" rel="stylesheet" />
+
+<style>
+  /*
+    DESIGN TOKENS — AK brand lockup
+    ───────────────────────────────
+    --ink            #09090B   primary text / mark fill (light)
+    --slate          #4B5563   secondary text "Kanani" (light)
+    --paper          #FFFFFF   pill background (light)
+    --hairline-light rgba(0,0,0,0.06)      pill border (light)
+    --hairline-dark  rgba(255,255,255,0.12) mark inner hairline on ink fill
+    Derived (theme-mapped):
+    --pill-bg / --pill-border / --name-first / --name-last
+    --mark-bg / --mark-glyph / --mark-line (auto-invert in dark mode)
+    Type: Plus Jakarta Sans 700 ("Arpit", -0.03em) + 500 ("Kanani", -0.02em), 15px/1
+    Glyph stroke: 2.25 units · miter joins · butt terminals · cap 8 → baseline 24 on a 32 grid
+  */
+
+  :root {
+    --ink: #09090B;
+    --slate: #4B5563;
+    --paper: #FFFFFF;
+    --hairline-light: rgba(0, 0, 0, 0.06);
+    --hairline-dark: rgba(255, 255, 255, 0.12);
+
+    --pill-bg: var(--paper);
+    --pill-border: var(--hairline-light);
+    --pill-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.05);
+    --pill-shadow-hover: 0 6px 16px -2px rgba(0, 0, 0, 0.09);
+    --name-first: var(--ink);
+    --name-last: var(--slate);
+    --focus: var(--ink);
+
+    --mark-bg: var(--ink);
+    --mark-glyph: #FFFFFF;
+    --mark-line: var(--hairline-dark);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --pill-bg: #0A0A0B;
+      --pill-border: rgba(255, 255, 255, 0.08);
+      --pill-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.6);
+      --pill-shadow-hover: 0 6px 16px -2px rgba(0, 0, 0, 0.7);
+      --name-first: #FAFAFA;
+      --name-last: #A1A1AA;
+      --focus: #FAFAFA;
+      --mark-bg: #FFFFFF;
+      --mark-glyph: var(--ink);
+      --mark-line: rgba(0, 0, 0, 0.12);
+    }
+  }
+
+  /* Forced dark preview (same values as the media query above) */
+  .theme-dark {
+    --pill-bg: #0A0A0B;
+    --pill-border: rgba(255, 255, 255, 0.08);
+    --pill-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.6);
+    --pill-shadow-hover: 0 6px 16px -2px rgba(0, 0, 0, 0.7);
+    --name-first: #FAFAFA;
+    --name-last: #A1A1AA;
+    --focus: #FAFAFA;
+    --mark-bg: #FFFFFF;
+    --mark-glyph: var(--ink);
+    --mark-line: rgba(0, 0, 0, 0.12);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: #F4F4F2;
+    color: var(--ink);
+    font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  .demo { padding: 48px 24px; display: grid; gap: 28px; justify-items: start; }
+  .demo__label {
+    font: 500 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: 0.14em; text-transform: uppercase; color: #8b8b90;
+  }
+  .demo__dark { background: #0A0A0B; margin: 0 -24px; padding: 32px 24px 48px; width: calc(100% + 48px); }
+  .demo__row { display: flex; align-items: flex-end; gap: 24px; }
+
+  /* ── Brand lockup ─────────────────────────────────────────────── */
+
+  .ak-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 6px 16px 6px 6px;
+    background: var(--pill-bg);
+    border: 1px solid var(--pill-border);
+    border-radius: 9999px;
+    box-shadow: var(--pill-shadow);
+    text-decoration: none;
+    transition:
+      transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .ak-lockup:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--pill-shadow-hover);
+  }
+  .ak-lockup:active {
+    transform: translateY(0);
+    box-shadow: var(--pill-shadow);
+  }
+
+  .ak-lockup:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* Progressive enhancement: if the SVG path ever fails to paint, the box
+     still shows an ink squircle-ish tile (crisp radius, squircle where
+     `corner-shape` is supported). */
+  .ak-mark {
+    display: block;
+    width: 32px;
+    height: 32px;
+    flex: none;
+    border-radius: 10px;
+    background: var(--mark-bg);
+    corner-shape: superellipse(4);
+  }
+
+  .ak-word {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    line-height: 1;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-kerning: normal;
+  }
+
+  .ak-word__first {
+    font-weight: 700;
+    color: var(--name-first);
+    letter-spacing: -0.03em;
+  }
+
+  .ak-word__last {
+    font-weight: 500;
+    color: var(--name-last);
+    letter-spacing: -0.02em;
+  }
+
+  @media (max-width: 480px) {
+    /* Chosen: keep the mark + first name, hide only the last name —
+       the pill stays a lockup, not a bare avatar. */
+    .ak-word__last { display: none; }
+    .ak-lockup { padding-right: 12px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ak-lockup { transition: none; }
+    .ak-lockup:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<main class="demo">
+  <p class="demo__label">Light — 32px mark</p>
+  <a class="ak-lockup" href="/" aria-label="Arpit Kanani, home">
+    <svg class="ak-mark" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+      <path d="M31.50 16.00C31.50 18.69 31.46 22.30 31.38 24.06C31.30 25.82 31.18 25.86 31.02 26.56C30.85 27.25 30.65 27.76 30.40 28.25C30.14 28.74 29.85 29.14 29.49 29.49C29.14 29.85 28.74 30.14 28.25 30.40C27.76 30.65 27.25 30.85 26.56 31.02C25.86 31.18 25.82 31.30 24.06 31.38C22.30 31.46 18.69 31.50 16.00 31.50C13.31 31.50 9.70 31.46 7.94 31.38C6.18 31.30 6.14 31.18 5.44 31.02C4.75 30.85 4.24 30.65 3.75 30.40C3.26 30.14 2.86 29.85 2.51 29.49C2.15 29.14 1.86 28.74 1.60 28.25C1.35 27.76 1.15 27.25 0.98 26.56C0.82 25.86 0.70 25.82 0.62 24.06C0.54 22.30 0.50 18.69 0.50 16.00C0.50 13.31 0.54 9.70 0.62 7.94C0.70 6.18 0.82 6.14 0.98 5.44C1.15 4.75 1.35 4.24 1.60 3.75C1.86 3.26 2.15 2.86 2.51 2.51C2.86 2.15 3.26 1.86 3.75 1.60C4.24 1.35 4.75 1.15 5.44 0.98C6.14 0.82 6.18 0.70 7.94 0.62C9.70 0.54 13.31 0.50 16.00 0.50C18.69 0.50 22.30 0.54 24.06 0.62C25.82 0.70 25.86 0.82 26.56 0.98C27.25 1.15 27.76 1.35 28.25 1.60C28.74 1.86 29.14 2.15 29.49 2.51C29.85 2.86 30.14 3.26 30.40 3.75C30.65 4.24 30.85 4.75 31.02 5.44C31.18 6.14 31.30 6.18 31.38 7.94C31.46 9.70 31.50 13.31 31.50 16.00Z"
+           fill="var(--mark-bg)" stroke="var(--mark-line)" stroke-width="1"/>
+      <path d="M8 24L16.5 8L16.5 24 M23 8L16.5 15.4L23 24"
+            fill="none" stroke="var(--mark-glyph)" stroke-width="2.25"
+            stroke-linecap="butt" stroke-linejoin="miter"/>
+    </svg>
+    <span class="ak-word">
+      <span class="ak-word__first">Arpit</span>
+      <span class="ak-word__last">Kanani</span>
+    </span>
+  </a>
+
+  <div class="demo__dark">
+    <p class="demo__label">Dark (forced preview — OS dark mode uses the same tokens)</p>
+    <a class="ak-lockup theme-dark" href="/" aria-label="Arpit Kanani, home">
+      <svg class="ak-mark" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <path d="M31.50 16.00C31.50 18.69 31.46 22.30 31.38 24.06C31.30 25.82 31.18 25.86 31.02 26.56C30.85 27.25 30.65 27.76 30.40 28.25C30.14 28.74 29.85 29.14 29.49 29.49C29.14 29.85 28.74 30.14 28.25 30.40C27.76 30.65 27.25 30.85 26.56 31.02C25.86 31.18 25.82 31.30 24.06 31.38C22.30 31.46 18.69 31.50 16.00 31.50C13.31 31.50 9.70 31.46 7.94 31.38C6.18 31.30 6.14 31.18 5.44 31.02C4.75 30.85 4.24 30.65 3.75 30.40C3.26 30.14 2.86 29.85 2.51 29.49C2.15 29.14 1.86 28.74 1.60 28.25C1.35 27.76 1.15 27.25 0.98 26.56C0.82 25.86 0.70 25.82 0.62 24.06C0.54 22.30 0.50 18.69 0.50 16.00C0.50 13.31 0.54 9.70 0.62 7.94C0.70 6.18 0.82 6.14 0.98 5.44C1.15 4.75 1.35 4.24 1.60 3.75C1.86 3.26 2.15 2.86 2.51 2.51C2.86 2.15 3.26 1.86 3.75 1.60C4.24 1.35 4.75 1.15 5.44 0.98C6.14 0.82 6.18 0.70 7.94 0.62C9.70 0.54 13.31 0.50 16.00 0.50C18.69 0.50 22.30 0.54 24.06 0.62C25.82 0.70 25.86 0.82 26.56 0.98C27.25 1.15 27.76 1.35 28.25 1.60C28.74 1.86 29.14 2.15 29.49 2.51C29.85 2.86 30.14 3.26 30.40 3.75C30.65 4.24 30.85 4.75 31.02 5.44C31.18 6.14 31.30 6.18 31.38 7.94C31.46 9.70 31.50 13.31 31.50 16.00Z"
+             fill="var(--mark-bg)" stroke="var(--mark-line)" stroke-width="1"/>
+        <path d="M8 24L16.5 8L16.5 24 M23 8L16.5 15.4L23 24"
+              fill="none" stroke="var(--mark-glyph)" stroke-width="2.25"
+              stroke-linecap="butt" stroke-linejoin="miter"/>
+      </svg>
+      <span class="ak-word">
+        <span class="ak-word__first">Arpit</span>
+        <span class="ak-word__last">Kanani</span>
+      </span>
+    </a>
+  </div>
+
+  <p class="demo__label">Favicon legibility — 16px + 32px</p>
+  <div class="demo__row">
+    <svg width="16" height="16" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M31.50 16.00C31.50 18.69 31.46 22.30 31.38 24.06C31.30 25.82 31.18 25.86 31.02 26.56C30.85 27.25 30.65 27.76 30.40 28.25C30.14 28.74 29.85 29.14 29.49 29.49C29.14 29.85 28.74 30.14 28.25 30.40C27.76 30.65 27.25 30.85 26.56 31.02C25.86 31.18 25.82 31.30 24.06 31.38C22.30 31.46 18.69 31.50 16.00 31.50C13.31 31.50 9.70 31.46 7.94 31.38C6.18 31.30 6.14 31.18 5.44 31.02C4.75 30.85 4.24 30.65 3.75 30.40C3.26 30.14 2.86 29.85 2.51 29.49C2.15 29.14 1.86 28.74 1.60 28.25C1.35 27.76 1.15 27.25 0.98 26.56C0.82 25.86 0.70 25.82 0.62 24.06C0.54 22.30 0.50 18.69 0.50 16.00C0.50 13.31 0.54 9.70 0.62 7.94C0.70 6.18 0.82 6.14 0.98 5.44C1.15 4.75 1.35 4.24 1.60 3.75C1.86 3.26 2.15 2.86 2.51 2.51C2.86 2.15 3.26 1.86 3.75 1.60C4.24 1.35 4.75 1.15 5.44 0.98C6.14 0.82 6.18 0.70 7.94 0.62C9.70 0.54 13.31 0.50 16.00 0.50C18.69 0.50 22.30 0.54 24.06 0.62C25.82 0.70 25.86 0.82 26.56 0.98C27.25 1.15 27.76 1.35 28.25 1.60C28.74 1.86 29.14 2.15 29.49 2.51C29.85 2.86 30.14 3.26 30.40 3.75C30.65 4.24 30.85 4.75 31.02 5.44C31.18 6.14 31.30 6.18 31.38 7.94C31.46 9.70 31.50 13.31 31.50 16.00Z"
+           fill="#09090B"/>
+      <path d="M8 24L16.5 8L16.5 24 M23 8L16.5 15.4L23 24"
+            fill="none" stroke="#FFFFFF" stroke-width="2.5"
+            stroke-linecap="butt" stroke-linejoin="miter"/>
+    </svg>
+    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M31.50 16.00C31.50 18.69 31.46 22.30 31.38 24.06C31.30 25.82 31.18 25.86 31.02 26.56C30.85 27.25 30.65 27.76 30.40 28.25C30.14 28.74 29.85 29.14 29.49 29.49C29.14 29.85 28.74 30.14 28.25 30.40C27.76 30.65 27.25 30.85 26.56 31.02C25.86 31.18 25.82 31.30 24.06 31.38C22.30 31.46 18.69 31.50 16.00 31.50C13.31 31.50 9.70 31.46 7.94 31.38C6.18 31.30 6.14 31.18 5.44 31.02C4.75 30.85 4.24 30.65 3.75 30.40C3.26 30.14 2.86 29.85 2.51 29.49C2.15 29.14 1.86 28.74 1.60 28.25C1.35 27.76 1.15 27.25 0.98 26.56C0.82 25.86 0.70 25.82 0.62 24.06C0.54 22.30 0.50 18.69 0.50 16.00C0.50 13.31 0.54 9.70 0.62 7.94C0.70 6.18 0.82 6.14 0.98 5.44C1.15 4.75 1.35 4.24 1.60 3.75C1.86 3.26 2.15 2.86 2.51 2.51C2.86 2.15 3.26 1.86 3.75 1.60C4.24 1.35 4.75 1.15 5.44 0.98C6.14 0.82 6.18 0.70 7.94 0.62C9.70 0.54 13.31 0.50 16.00 0.50C18.69 0.50 22.30 0.54 24.06 0.62C25.82 0.70 25.86 0.82 26.56 0.98C27.25 1.15 27.76 1.35 28.25 1.60C28.74 1.86 29.14 2.15 29.49 2.51C29.85 2.86 30.14 3.26 30.40 3.75C30.65 4.24 30.85 4.75 31.02 5.44C31.18 6.14 31.30 6.18 31.38 7.94C31.46 9.70 31.50 13.31 31.50 16.00Z"
+           fill="#09090B" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+      <path d="M8 24L16.5 8L16.5 24 M23 8L16.5 15.4L23 24"
+            fill="none" stroke="#FFFFFF" stroke-width="2.25"
+            stroke-linecap="butt" stroke-linejoin="miter"/>
+    </svg>
+  </div>
+</main>
+
+</body>
+</html>

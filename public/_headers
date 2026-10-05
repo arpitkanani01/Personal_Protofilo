@@ -1,0 +1,37 @@
+# ============================================================================
+#  Same security headers as scripts/htaccess.template, in the `_headers`
+#  format understood by Netlify and Cloudflare Pages. Both have free tiers,
+#  and both pick this file up from the root of the published output — which,
+#  with `output: "export"`, is exactly what `out/` is.
+#
+#  If you host on Apache/XAMPP, scripts/htaccess.template is the one that
+#  applies and this file is simply an inert text file.
+#
+#  Keep the two in sync: `npm run security` checks that they agree.
+# ============================================================================
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  X-XSS-Protection: 0
+  Permissions-Policy: accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(self), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), usb=(), xr-spatial-tracking=()
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self' blob:; child-src 'none'
+  Strict-Transport-Security: max-age=63072000; includeSubDomains
+
+# Hashed build output — safe to cache for a year.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# HTML and the generated metadata files must stay fresh, including right
+# after an incident response.
+/*.html
+  Cache-Control: no-cache, must-revalidate
+
+/*.xml
+  Cache-Control: no-cache, must-revalidate
+
+/*.txt
+  Cache-Control: no-cache, must-revalidate

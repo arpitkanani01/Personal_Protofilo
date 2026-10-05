@@ -1,17 +1,36 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { personalInfo } from "@/data/portfolio";
-
-const FIELD_CLASSES =
-  "w-full rounded-xl border border-line bg-ink/60 px-4 py-3.5 text-sm text-paper placeholder:text-faint transition-colors duration-300 focus:border-ember focus:outline-none";
+import {
+  EMAIL_MAX,
+  MESSAGE_MAX,
+  NAME_MAX,
+  SUBJECT_MAX,
+  oneLine,
+  sanitizeBody
+} from "@/lib/sanitize";
 
 /**
  * Front-end-only contact form. With no backend, submitting composes a
  * prefilled email in the visitor's own mail client — nothing is stored,
  * posted or tracked anywhere. WhatsApp covers people who prefer chat.
+ *
+ * The mailto hand-off is hardened in @/lib/sanitize — control-character
+ * stripping and length caps, because encodeURIComponent alone still lets a
+ * multi-line "name" become a second mail header — and the behaviour is
+ * pinned by tests/sanitize.test.ts.
  */
+
+/* No `outline-none` here on purpose: the global :focus-visible rule in
+   globals.css draws a 2px ember outline with 3px offset, and killing it
+   on inputs was leaving keyboard users with nothing but a border tint
+   (WCAG 2.4.7 Focus Visible). */
+const FIELD_CLASSES =
+  "w-full rounded-xl border border-line bg-ink/60 px-4 py-3.5 text-sm text-paper placeholder:text-faint transition-colors duration-300 focus:border-ember";
+
 export function ContactForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -21,11 +40,22 @@ export function ContactForm() {
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    const subject = encodeURIComponent(`Project enquiry — ${name}`);
-    const body = encodeURIComponent(
-      `Hi Arpit,\n\n${message}\n\n— ${name}\n${email}`
+    // A trimmed, control-character-free, length-capped copy of each field.
+    // What the visitor typed is never passed straight into the URI.
+    const safeName = oneLine(name, NAME_MAX);
+    const safeMessage = sanitizeBody(message, MESSAGE_MAX);
+    const safeEmail = oneLine(email, EMAIL_MAX);
+
+    if (!safeName || !safeMessage || !safeEmail) return;
+
+    const subject = encodeURIComponent(
+      oneLine(`Project enquiry — ${safeName}`, SUBJECT_MAX)
     );
-    window.location.href = `mailto:${personalInfo.email}?subject=${subject}&body=${body}`;
+    const encodedBody = encodeURIComponent(
+      `Hi Arpit,\n\n${safeMessage}\n\n— ${safeName}\n${safeEmail}`
+    );
+
+    window.location.href = `mailto:${personalInfo.email}?subject=${subject}&body=${encodedBody}`;
     setSent(true);
   };
 
@@ -48,6 +78,7 @@ export function ContactForm() {
             name="name"
             type="text"
             required
+            maxLength={NAME_MAX}
             autoComplete="name"
             value={name}
             onChange={(event) => setName(event.target.value)}
@@ -67,6 +98,7 @@ export function ContactForm() {
             name="email"
             type="email"
             required
+            maxLength={EMAIL_MAX}
             autoComplete="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
@@ -88,6 +120,7 @@ export function ContactForm() {
           name="message"
           required
           rows={5}
+          maxLength={MESSAGE_MAX}
           value={message}
           onChange={(event) => setMessage(event.target.value)}
           placeholder="What are you building, and when does it need to ship?"
@@ -106,16 +139,31 @@ export function ContactForm() {
         </button>
 
         {sent && (
-          <p className="flex items-center gap-2 font-mono text-[11px] tracking-[0.04em] text-mist" role="status">
-            <Check className="h-3.5 w-3.5 text-ember" aria-hidden="true" />
-            Opening your mail app — nothing is stored on this site.
+          <p className="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-[0.04em] text-mist" role="status">
+            <Check className="h-3.5 w-3.5 shrink-0 text-ember" aria-hidden="true" />
+            <span>
+              Your mail app should open with everything prefilled. Nothing
+              opens?{" "}
+              <a
+                href={`mailto:${personalInfo.email}`}
+                className="text-paper underline-offset-4 hover:underline"
+              >
+                Email me directly
+              </a>
+              .
+            </span>
           </p>
         )}
       </div>
 
       <p className="mt-6 border-t border-line pt-5 text-xs leading-relaxed text-faint">
         This form has no backend by design: it composes an email in your own
-        mail client with everything prefilled. Prefer chat?{" "}
+        mail client with everything prefilled. Nothing is sent to a server,
+        stored or seen by me until you press send in your own mail app — see{" "}
+        <Link href="/privacy" className="text-paper underline-offset-4 hover:underline">
+          the privacy notice
+        </Link>
+        . Prefer chat?{" "}
         <a
           href={personalInfo.whatsappUrl}
           target="_blank"

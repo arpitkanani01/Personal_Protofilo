@@ -13,9 +13,12 @@ export default function Template({ children }: { children: React.ReactNode }) {
   const reduced = useReducedMotion();
 
   useEffect(() => {
-    // Every route starts at the top, under the incoming curtain.
-    getLenis()?.scrollTo(0, { immediate: true, force: true });
-    window.scrollTo(0, 0);
+    // Every route starts at the top, under the incoming curtain. When
+    // Lenis owns the scroll position its jump is authoritative; calling
+    // window.scrollTo as well lets the two smooth-scrollers fight.
+    const lenis = getLenis();
+    if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
+    else window.scrollTo(0, 0);
   }, []);
 
   if (reduced) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useMotionValue } from "motion/react";
+import { motion, useMotionValue, useReducedMotion } from "motion/react";
 
 /**
  * Wraps a small interactive element and lets it lean a few pixels towards
@@ -18,12 +18,14 @@ export function Magnetic({
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
+  const reduced = useReducedMotion();
   const x = useMotionValue(0);
   const y = useMotionValue(0);
 
   const handleMove = (event: React.PointerEvent) => {
     const node = ref.current;
-    if (!node || event.pointerType === "touch") return;
+    // No lean for reduced-motion visitors or touch pointers.
+    if (!node || reduced || event.pointerType === "touch") return;
     const rect = node.getBoundingClientRect();
     const dx = event.clientX - (rect.left + rect.width / 2);
     const dy = event.clientY - (rect.top + rect.height / 2);
@@ -32,6 +34,7 @@ export function Magnetic({
   };
 
   const reset = () => {
+    if (reduced) return;
     x.set(0);
     y.set(0);
   };

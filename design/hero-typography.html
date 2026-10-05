@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Arpit Kanani — interactive typography</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    --bg: #F8F8F6;
+    --ink: #09090B;
+  }
+
+  * { box-sizing: border-box; }
+
+  body { margin: 0; background: var(--bg); }
+
+  /* ── Hero ─────────────────────────────────────────────────────── */
+
+  .hero {
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    padding: 0 16px;
+    background: var(--bg);
+    overflow: hidden;          /* the lens never paints outside the section */
+    touch-action: pan-y;       /* vertical scrolling is never blocked */
+  }
+
+  .hero__lockup { position: relative; }
+
+  .hero__name {
+    margin: 0;
+    font-family: "Syne", ui-sans-serif, system-ui, sans-serif;
+    font-weight: 700;
+    font-size: clamp(2.5rem, 11vw, 11rem);
+    line-height: 0.9;
+    letter-spacing: 0.04em;
+    word-spacing: 0.3em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-align: center;
+    user-select: none;
+  }
+
+  /* Base layer — the real <h1>, exposed to screen readers, outlined */
+  .hero__name--base {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--ink);
+    paint-order: stroke fill;
+  }
+
+  /* Spotlight layer — exact filled twin, revealed by the liquid lens.
+     --x/--y are in container space (cached rect), --r is the eased radius. */
+  .hero__name--fill {
+    position: absolute;
+    inset: 0;
+    color: var(--ink);
+    -webkit-text-stroke: 0 transparent;
+    pointer-events: none;
+    --x: -999px;
+    --y: -999px;
+    --r: 0px;
+    mask-image: radial-gradient(circle var(--r) at var(--x) var(--y), #000 35%, transparent 100%);
+    -webkit-mask-image: radial-gradient(circle var(--r) at var(--x) var(--y), #000 35%, transparent 100%);
+  }
+
+  @media (max-width: 599.98px) {
+    .hero__name { white-space: normal; }
+    .hero__name .word { display: block; } /* stacks to ARPIT / KANANI */
+  }
+</style>
+</head>
+<body>
+
+<section class="hero" id="hero">
+  <div class="hero__lockup" id="lockup">
+    <h1 class="hero__name hero__name--base" id="name-base">
+      <span class="word">Arpit</span>
+      <span class="word">Kanani</span>
+    </h1>
+    <div class="hero__name hero__name--fill" id="name-fill" aria-hidden="true">
+      <span class="word">Arpit</span>
+      <span class="word">Kanani</span>
+    </div>
+  </div>
+</section>
+
+<script>
+(() => {
+  "use strict";
+
+  const hero = document.getElementById("hero");
+  const lockup = document.getElementById("lockup");
+  const fill = document.getElementById("name-fill");
+
+  const hoverFine = matchMedia("(hover: hover) and (pointer: fine)");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+  const R_BASE = 110;      /* resting lens radius */
+  const R_SWELL = 140;     /* radius at high pointer velocity */
+  const FOLLOW = 0.15;     /* position lerp factor per frame @60fps */
+  const SETTLE = 0.1;      /* px — park the loop when this close */
+
+  let rect = null;
+  let tx = -999, ty = -999, tr = 0;  /* targets (container space) */
+  let x = -999, y = -999, r = 0;     /* eased values written to the mask */
+  let raf = 0;
+  let last = 0;
+  let lastMove = 0;                  /* timestamp of last pointer movement */
+  let px = 0, py = 0;                /* last raw pointer position (for speed) */
+  let vx = 0;                        /* pointer speed, px/ms — drives the swell */
+  let engaged = false;               /* pointer is over the hero / touching */
+  let touchMode = false;             /* hover: none — drift + drag */
+
+  const paint = () => {
+    fill.style.setProperty("--x", x.toFixed(1) + "px");
+    fill.style.setProperty("--y", y.toFixed(1) + "px");
+    fill.style.setProperty("--r", Math.max(r, 0).toFixed(1) + "px");
+  };
+
+  const measure = () => { rect = lockup.getBoundingClientRect(); };
+
+  const wake = () => {
+    if (!raf) {
+      last = performance.now();
+      raf = window.requestAnimationFrame(loop);
+    }
+  };
+
+  const settled = () =>
+    Math.abs(x - tx) < SETTLE &&
+    Math.abs(y - ty) < SETTLE &&
+    Math.abs(r - tr) < SETTLE;
+
+  function loop(now) {
+    const dt = Math.min((now - last) / 1000, 1 / 30);
+    last = now;
+
+    /* Radius target: swells with recent pointer velocity, then relaxes.
+       Reduced motion pins it; disengaged drains it to zero. */
+    if (!reduced.matches) {
+      const idleFor = now - lastMove;
+      const baseR = engaged ? R_BASE : 0;
+      const restR = idleFor > 140 ? baseR : tr;
+      tr += (restR - tr) * (1 - Math.exp(-5 * dt));
+      if (idleFor <= 140) tr = Math.min(tr + Math.abs(vx) * 22 * dt, R_SWELL);
+    } else {
+      tr = engaged ? R_BASE : 0;
+    }
+
+    /* Position: one lerp — instant (k=1) when reduced motion is set. */
+    const k = reduced.matches ? 1 : 1 - Math.exp(-FOLLOW_RATE * dt);
+    x += (tx - x) * k;
+    y += (ty - y) * k;
+    r += (tr - r) * (reduced.matches ? 1 : 1 - Math.exp(-9 * dt));
+
+    paint();
+
+    /* Touch idle drift: a slow lens sweep so the effect reads without a cursor. */
+    if (touchMode && !engaged) {
+      tx = rect.width * (0.5 + 0.36 * Math.sin(now * 0.00042));
+      ty = rect.height * 0.5;
+      tr = R_BASE;
+      settled(); /* never settles while drifting */
+    }
+
+    if (settled() && !(touchMode && !engaged)) {
+      x = tx; y = ty; r = tr;
+      paint();
+      raf = 0; /* park — the next pointer event restarts the loop */
+      return;
+    }
+    raf = window.requestAnimationFrame(loop);
+  }
+
+  const FOLLOW_RATE = 10.5; /* per-second lerp rate ≈ 0.15/frame @60fps */
+
+  let lastEventT = 0;
+
+  const toLocal = (event) => {
+    if (!rect) measure();
+    tx = event.clientX - rect.left;
+    ty = event.clientY - rect.top;
+  };
+
+  const onMove = (event) => {
+    if (!rect) measure();
+    const now = performance.now();
+    const dt = Math.max(now - lastEventT, 1);
+    vx = Math.hypot(event.clientX - px, event.clientY - py) / dt;
+    px = event.clientX;
+    py = event.clientY;
+    lastEventT = now;
+    lastMove = now;
+    engaged = true;
+    toLocal(event);
+    wake();
+  };
+
+  const onEnter = (event) => {
+    engaged = true;
+    toLocal(event);
+    /* Reduced motion: no eased approach — jump straight to the pointer. */
+    if (reduced.matches) { x = tx; y = ty; }
+    wake();
+  };
+
+  const onLeave = () => {
+    engaged = false;
+    lastMove = 0;
+    wake(); /* radius drains to zero, then the loop parks */
+  };
+
+  const onScrollOrResize = () => measure(); /* refresh the cached rect only */
+
+  /* Everything waits for the real typeface — no measuring or animating on
+     fallback metrics. */
+  document.fonts.ready.then(() => {
+    measure();
+    paint();
+
+    if (hoverFine.matches) {
+      hero.addEventListener("pointerenter", onEnter);
+      hero.addEventListener("pointermove", onMove);
+      hero.addEventListener("pointerleave", onLeave);
+      document.documentElement.addEventListener("mouseleave", onLeave);
+    } else if (touch.matches) {
+      /* Touch: the lens follows drag via pointer events; a slow idle drift
+         keeps the piece alive before any interaction. */
+      touchMode = true;
+      hero.addEventListener("pointerdown", (event) => {
+        onMove(event);
+      });
+      hero.addEventListener("pointermove", onMove);
+      hero.addEventListener("pointerup", onLeave);
+      hero.addEventListener("pointercancel", onLeave);
+      /* start the idle drift */
+      engaged = false;
+      tr = R_BASE;
+      measure();
+      tx = rect.width * 0.5;
+      ty = rect.height * 0.5;
+      wake();
+    } else {
+      return; /* neither hover nor touch — leave the name outlined */
+    }
+
+    window.addEventListener("resize", onScrollOrResize);
+    window.addEventListener("scroll", onScrollOrResize, { passive: true });
+  });
+})();
+</script>
+</body>
+</html>

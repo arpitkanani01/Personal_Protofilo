@@ -42,6 +42,19 @@ export const navigationLinks = [
   { label: "Contact", href: "/contact" }
 ];
 
+/* Policy pages. Kept out of the main navigation on purpose — nobody wants a
+   cookie notice between them and the work — but linked from every page in the
+   footer, which is where a regulator, a journalist or a plaintiff looks
+   first. */
+export const legalLinks = [
+  { label: "Privacy Policy", href: "/privacy" },
+  { label: "Terms of Service", href: "/terms" },
+  { label: "Cookie Notice", href: "/cookies" },
+  { label: "Copyright", href: "/copyright" },
+  { label: "Accessibility", href: "/accessibility" },
+  { label: "Security", href: "/security" }
+];
+
 /* Key metrics, animated on the home and about pages. */
 export const statistics: Stat[] = [
   { value: 10, suffix: "+", label: "Projects built" },

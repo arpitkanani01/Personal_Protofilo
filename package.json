@@ -2,12 +2,21 @@
   "name": "arpit-kanani-portfolio",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/render-htaccess.mjs",
+    "clean": "node -e \"fs.rmSync('.next',{recursive:true,force:true});fs.rmSync('out',{recursive:true,force:true});console.log('removed .next and out')\"",
     "start": "next start",
     "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test",
+    "security": "node scripts/security-check.mjs",
+    "verify": "npm run typecheck && npm test && npm run build && npm run security",
     "xampp": "node scripts/deploy-xampp.mjs"
+  },
+  "overrides": {
+    "postcss": "$postcss"
   },
   "dependencies": {
     "clsx": "^2.1.1",
@@ -24,7 +33,7 @@
     "@types/node": "^22.13.5",
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",
-    "postcss": "^8.5.3",
+    "postcss": "^8.5.28",
     "tailwindcss": "^4.0.9",
     "typescript": "^5.7.3"
   }

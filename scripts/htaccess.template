@@ -1,0 +1,172 @@
+# ============================================================================
+#  Hardened Apache config for the static export (output: "export").
+#
+#  This file is a TEMPLATE. `npm run xampp` renders it into
+#  C:\xampp\htdocs\portfolio\.htaccess, replacing __BASE_PATH__ with the
+#  configured mount point ("" for the doc root, "/portfolio" for XAMPP).
+#  Every directive is wrapped in <IfModule> so the file degrades quietly on
+#  a server that is missing an optional module instead of throwing a 500.
+#
+#  Costs nothing. Needs nothing but Apache (which XAMPP already ships).
+# ============================================================================
+
+# --- 1. Don't advertise the exact server build ---------------------------
+# Fingerprinting ("Server: Apache/2.4.58 (WinNT)") is free reconnaissance
+# for an attacker picking a matching exploit. Turn it off server-wide in
+# httpd.conf (ServerTokens Prod / ServerSignature Off) and repeat it here
+# for the folder in case you cannot edit the main config.
+<IfModule mod_headers.c>
+  Header always unset X-Powered-By
+  Header always unset X-AspNet-Version
+  Header always unset X-AspNetMvc-Version
+</IfModule>
+
+# --- 2. Security response headers ---------------------------------------
+# These are the cheap, high-yield ones. A missing header is not a "vulnerability"
+# on a static site, but each one removes a cheap attack or leak path:
+#   nosniff   -> stops MIME sniffing turning a .txt into executable script
+#   DENY       -> stops clickjacking (Iframe your page, steal the click)
+#   referrer  -> stops the full URL (incl. any query string) leaking to
+#                LinkedIn/GitHub/WhatsApp when a visitor clicks out
+#   COOP/CORP -> stops other origins scripting or reading this page's DOM
+#   CSP       -> the actual XSS blast-radius limiter (see note below)
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Cross-Origin-Resource-Policy "same-origin"
+
+  # OWASP's current guidance: the legacy XSS auditor filter does more harm
+  # than good on modern browsers. Disable it explicitly so it can't be
+  # switched on upstream.
+  Header always set X-XSS-Protection "0"
+
+  # This site is a static portfolio: no camera, mic, geolocation, payments,
+  # clipboard or USB. Denying them removes entire feature classes from a
+  # future injected <script>, and keeps a future dependency from quietly
+  # asking for one.
+  Header always set Permissions-Policy "accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(self), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), usb=(), xr-spatial-tracking=()"
+
+  # Content-Security-Policy.
+  #   script-src  'unsafe-inline' is required here and it is not laziness:
+  #   a static export has no per-request nonce (Next can only mint those while
+  #   rendering dynamically), and the framework's hydration bootstrap ships
+  #   as inline <script>. The exposure is therefore limited to "an attacker
+  #   already got a string into the HTML" — which is what the rest of the
+  #   pipeline (no user-generated content, no dangerouslySetInnerHTML except
+  #   the JSON-LD built from static data) is designed to make impossible.
+  #   Do NOT add https: to script-src/style-src. A wildcard would make this
+  #   header decorative.
+  #   'upgrade-insecure-requests' is deliberately OFF: this config is also
+  #   used for the http://localhost XAMPP copy, where it would rewrite every
+  #   relative asset to https and blank the page. Turn it on once the site
+  #   lives on a real HTTPS host (see SECURITY.md, step 3).
+  Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self' blob:; child-src 'none'"
+
+  # --- 3. HSTS, HTTPS only -------------------------------------------------
+  # Browsers ignore HSTS delivered over plain HTTP, so this is a no-op on the
+  # localhost copy and active the moment the same file is served over TLS.
+  # max-age is 2 years; add `preload` only after you are certain every
+  # subdomain is HTTPS-only (preload is effectively one-way for a year).
+  SetEnvIf X-Forwarded-Proto "^https$" HTTPS=on
+  <IfModule mod_headers.c>
+    Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains" env=HTTPS
+  </IfModule>
+</IfModule>
+
+# --- 4. Caching -----------------------------------------------------------
+# Hashed build assets are safe to cache for a year; HTML must not be, or
+# visitors keep seeing a stale page after a deploy (and after an incident
+# response, which is worse).
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|xml|txt|webmanifest)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "\.(js|css|woff2|woff|webp|avif|png|jpg|jpeg|svg|ico)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>
+
+# --- 5. Directory and CGI hardening ---------------------------------------
+# -Indexes: no auto-generated file listing (free target enumeration).
+# -ExecCGI / -Includes: if a file ever lands here that Apache would execute,
+# it is served as text instead of run.
+<IfModule mod_autoindex.c>
+  Options -Indexes
+</IfModule>
+<IfModule mod_rewrite.c>
+  Options -ExecCGI -Includes -MultiViews
+</IfModule>
+
+# --- 6. Deny the files that must never be web-readable -------------------
+# Anything dot-prefixed (.env, .git, .htpasswd, editor backups) plus source,
+# build and credential file types. A static export shouldn't contain any of
+# these; this is the belt to the build's braces.
+#
+# The dotfile alternative is `^(?!\.well-known$)\.` rather than plain `^\.`
+# for a reason discovered the hard way: when a request points into a missing
+# or new subdirectory, Apache's authz walk can evaluate the rule against the
+# directory's own basename — and `.well-known` starts with a dot. Without the
+# lookahead, RFC 8615 discovery (security.txt) is denied with 403 before the
+# file is ever considered.
+<IfModule mod_authz_core.c>
+  <FilesMatch "(^(?!\.well-known$)\.|^_(headers|redirects)$|\.(env|ini|log|sql|db|bak|old|orig|save|swp|tmp|map|tsbuildinfo|lock|key|pem|crt|p12|pfx|cnf|conf|sh|bat|ps1|mjs|ts|tsx)$)">
+    Require all denied
+  </FilesMatch>
+
+  # `^_(headers|redirects)$` matters because this folder also ships a
+  # `_headers` file for Netlify/Cloudflare Pages. Apache has no use for it and
+  # a visitor has no business reading the site's security configuration.
+
+# Redundant with the pattern above, but explicit and obvious: these are the
+  # exact filenames that leak the whole toolchain if the build root is ever
+  # exposed instead of the exported folder.
+  <Files "package.json">
+    Require all denied
+  </Files>
+  <Files "package-lock.json">
+    Require all denied
+  </Files>
+  <Files "tsconfig.json">
+    Require all denied
+  </Files>
+</IfModule>
+
+# --- 7. Routing and errors -------------------------------------------------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase __BASE_PATH__/
+
+  # Static export writes real .html files, so the server already resolves
+  # /about/ -> /about/index.html. ErrorDocument is what makes unknown paths
+  # land on the branded 404 instead of Apache's default page (which leaks
+  # version strings and looks like a broken site to a prospective client).
+  ErrorDocument 404 __BASE_PATH__/404.html
+
+  # The same treatment for every other code a static site can emit, using
+  # pages generated at build time into errors/ — so no failure mode falls
+  # back to Apache's default error page. The 403 page doubles as the face
+  # of the deliberate denies in section 6: a visitor poking at .env or
+  # .htaccess gets the same branded page as everyone else, which leaks far
+  # less than the default error text does.
+  ErrorDocument 400 __BASE_PATH__/errors/400.html
+  ErrorDocument 401 __BASE_PATH__/errors/401.html
+  ErrorDocument 403 __BASE_PATH__/errors/403.html
+  ErrorDocument 500 __BASE_PATH__/errors/500.html
+  ErrorDocument 502 __BASE_PATH__/errors/502.html
+  ErrorDocument 503 __BASE_PATH__/errors/503.html
+
+  # The security page moved from /security-policy to /security. Keep the old
+  # address answering so anything that already linked to it does not 404.
+  RewriteRule ^security-policy/?$ security/ [R=301,L]
+</IfModule>
+
+# --- 8. Force HTTPS (uncomment ONLY on a real TLS host) ------------------
+# On http://localhost this would break the local demo, so it ships disabled.
+# See SECURITY.md step 3 for the Cloudflare / Let's Encrypt setup.
+# <IfModule mod_rewrite.c>
+#   RewriteCond %{HTTPS} !=on
+#   RewriteCond %{HTTP:X-Forwarded-Proto} !https
+#   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# </IfModule>

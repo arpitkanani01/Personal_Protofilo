@@ -4,120 +4,89 @@ import { useEffect, useRef } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
 /**
- * The footer wordmark: an outlined, hollow "ARPIT KANANI" with a filled
- * twin sitting exactly on top of it. On fine pointers the twin is revealed
- * through a circular mask that tracks the cursor — letters turn solid only
- * inside the lens and shrink back on leave — while the cursor itself just
- * uses its existing `data-cursor="link"` swell, so there is one cursor
- * system, not two.
+ * The footer wordmark: an outlined, hollow "ARPIT KANANI" with three filled
+ * twins sitting exactly on top of it. On fine pointers a circular mask
+ * tracks the cursor — and because each twin chases the cursor with its own
+ * stiffness, the two slower echoes trail behind the sharp front lens,
+ * dragging a fading ink tail as you sweep ("comet"). At rest all three
+ * converge and it reads as the same calm lens the site has always had.
  *
- * Touch devices get a soft wave instead: when the footer scrolls into
- * view the filled circle sweeps across the name once and drains away.
- * prefers-reduced-motion keeps the name statically outlined. The two text
- * layers are identical markup in the same box, so they align pixel-for-
- * pixel at every size and zoom level; the mask never affects layout.
+ * Touch devices get a soft wave instead: when the footer scrolls into view
+ * the fill sweeps across the name once — the echoes turn the wave itself
+ * into a comet — then everything drains away. prefers-reduced-motion keeps
+ * the name statically outlined. All four text layers are identical markup
+ * in the same box, so they align pixel-for-pixel at every size and zoom
+ * level; the masks never affect layout.
  */
 
-const FILL_RADIUS = 55; /* px — the lens of filled letters around the cursor */
+/* Per-layer comet geometry, front (sharpest) last:
+   r   — lens radius in px
+   kx  — position chase stiffness (lower = lags further behind)
+   kr  — radius ease stiffness (echoes drain a touch slower than they rise) */
+const FILL_LAYERS = [
+  { r: 30, kx: 5, kr: 7, className: "opacity-30" },
+  { r: 42, kx: 9, kr: 9, className: "opacity-55" },
+  { r: 55, kx: 20, kr: 11, className: "" }
+] as const;
+const MAIN_RADIUS = FILL_LAYERS[FILL_LAYERS.length - 1].r;
 const WAVE_RADIUS = 130; /* px — the travelling circle on touch */
 
+/* Space Grotesk 700 — brand accent face. Its caps are uniform height, so
+   the name renders as a single text run with no per-letter correction. */
 const SHARED_TEXT_CLASSES =
-  "wordmark-type mx-auto -mb-[0.16em] w-full select-none whitespace-nowrap text-center font-display text-[13.5vw] leading-[0.9] tracking-[0.02em]";
-
-/*
-  Optical correction for Instrument Serif's built-in overshoot, measured at
-  400px on the self-hosted face: cap height 0.7188em, A/T tops overshoot to
-  0.7344em, N/R feet dip 0.0156em below the baseline, I/K/P run exactly
-  cap-to-baseline. Every glyph is 0.7344em tall — the correction places
-  each one exactly between the two guide lines:
-    - N/R shift down 0.0156em (feet meet the baseline, tops meet the line),
-    - I/K/P scale 1.0217 from the baseline (tops rise to the line, feet
-      stay put — a 2% stroke-weight change, invisible),
-    - A/T are the reference and need nothing.
-  The transform origin 87.78% is the baseline inside a 0.9em line box:
-  (0.9 − (0.99 + 0.31)) / 2 + 0.99 = 0.79em → 0.79 / 0.9 = 87.78%.
-  If the font file ever changes, re-measure these three numbers.
-*/
-const LETTER_TRANSFORMS: Record<string, string> = {
-  N: "translateY(0.0156em)",
-  R: "translateY(0.0156em)",
-  I: "scaleY(1.0217)",
-  K: "scaleY(1.0217)",
-  P: "scaleY(1.0217)"
-};
-
-const LETTER_ORIGIN = "50% 87.78%";
-
-function WordmarkLetters() {
-  return (
-    <>
-      {"ARPIT KANANI".split("").map((ch, index) =>
-        ch === " " ? (
-          <span key={index} className="inline-block" aria-hidden="true">
-            {"\u00A0"}
-          </span>
-        ) : (
-          <span
-            key={index}
-            className="inline-block"
-            style={{
-              transform: LETTER_TRANSFORMS[ch],
-              transformOrigin: LETTER_ORIGIN
-            }}
-          >
-            {ch}
-          </span>
-        )
-      )}
-    </>
-  );
-}
+  "wordmark-type mx-auto -mb-[0.16em] w-full select-none whitespace-nowrap text-center font-brand font-bold text-[13.5vw] leading-[0.9] tracking-[0.02em]";
 
 function Wordmark() {
   const wrapRef = useRef<HTMLDivElement | null>(null);
-  const fillRef = useRef<HTMLParagraphElement | null>(null);
+  const fillRefs = useRef<(HTMLParagraphElement | null)[]>([]);
   const reduced = useReducedMotion();
 
   useEffect(() => {
     const wrap = wrapRef.current;
-    const fill = fillRef.current;
-    if (!wrap || !fill || reduced) return;
+    if (!wrap || reduced) return;
+
+    const layers = FILL_LAYERS.map((cfg, i) => {
+      const el = fillRefs.current[i];
+      return el
+        ? { ...cfg, el, x: 0, y: 0, curR: 0, tx: 0, ty: 0, tr: 0 }
+        : null;
+    }).filter((s): s is NonNullable<typeof s> => s !== null);
+    if (layers.length !== FILL_LAYERS.length) return;
 
     let raf = 0;
     let last = 0;
-    let curX = 0;
-    let curY = 0;
-    let curR = 0;
-    let tgtX = 0;
-    let tgtY = 0;
-    let tgtR = 0;
 
-    const paint = () => {
-      fill.style.setProperty("--fx", `${curX.toFixed(1)}px`);
-      fill.style.setProperty("--fy", `${curY.toFixed(1)}px`);
-      fill.style.setProperty("--fr", `${Math.max(curR, 0).toFixed(1)}px`);
+    const paint = (s: (typeof layers)[number]) => {
+      s.el.style.setProperty("--fx", `${s.x.toFixed(1)}px`);
+      s.el.style.setProperty("--fy", `${s.y.toFixed(1)}px`);
+      s.el.style.setProperty("--fr", `${Math.max(s.curR, 0).toFixed(1)}px`);
     };
 
-    const settled = () =>
-      Math.abs(tgtR - curR) < 0.2 &&
-      (tgtR === 0 ||
-        (Math.abs(tgtX - curX) < 0.2 && Math.abs(tgtY - curY) < 0.2));
+    const settled = (s: (typeof layers)[number]) =>
+      Math.abs(s.tr - s.curR) < 0.2 &&
+      (s.tr === 0 ||
+        (Math.abs(s.tx - s.x) < 0.2 && Math.abs(s.ty - s.y) < 0.2));
 
     const loop = (now: number) => {
       const dt = Math.min(Math.max((now - last) / 1000, 1 / 240), 1 / 30);
       last = now;
-      curX += (tgtX - curX) * (1 - Math.exp(-20 * dt));
-      curY += (tgtY - curY) * (1 - Math.exp(-20 * dt));
-      curR += (tgtR - curR) * (1 - Math.exp(-11 * dt));
-      paint();
-
-      if (settled()) {
-        curX = tgtX;
-        curY = tgtY;
-        curR = tgtR;
-        paint();
+      let done = true;
+      for (const s of layers) {
+        s.x += (s.tx - s.x) * (1 - Math.exp(-s.kx * dt));
+        s.y += (s.ty - s.y) * (1 - Math.exp(-s.kx * dt));
+        s.curR += (s.tr - s.curR) * (1 - Math.exp(-s.kr * dt));
+        paint(s);
+        if (!settled(s)) done = false;
+      }
+      if (done) {
+        for (const s of layers) {
+          s.x = s.tx;
+          s.y = s.ty;
+          s.curR = s.tr;
+          paint(s);
+        }
         raf = 0;
-        return; // loop parks itself once the lens is fully in or out
+        return; // loop parks itself once the comet is fully in or out
       }
       raf = window.requestAnimationFrame(loop);
     };
@@ -130,22 +99,31 @@ function Wordmark() {
     };
 
     if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      const tgt = { x: 0, y: 0 };
       const toLocal = (event: PointerEvent) => {
-        const rect = fill.getBoundingClientRect();
-        tgtX = event.clientX - rect.left;
-        tgtY = event.clientY - rect.top;
+        const rect = layers[0].el.getBoundingClientRect();
+        tgt.x = event.clientX - rect.left;
+        tgt.y = event.clientY - rect.top;
       };
       const enter = (event: PointerEvent) => {
         toLocal(event);
-        tgtR = FILL_RADIUS;
+        for (const s of layers) {
+          s.tx = tgt.x;
+          s.ty = tgt.y;
+          s.tr = s.r;
+        }
         wake();
       };
       const move = (event: PointerEvent) => {
         toLocal(event);
+        for (const s of layers) {
+          s.tx = tgt.x;
+          s.ty = tgt.y;
+        }
         wake();
       };
       const leave = () => {
-        tgtR = 0;
+        for (const s of layers) s.tr = 0;
         wake();
       };
 
@@ -161,7 +139,10 @@ function Wordmark() {
       };
     }
 
-    // Touch: one soft wave of fill sweeping across the name on reveal.
+    // Touch: one soft comet of fill sweeping across the name on reveal.
+    // Every layer chases the same moving target, so the echoes fall behind
+    // the front lens by their own stiffness — the wave trails like the
+    // desktop comet — then the whole thing drains away.
     let played = false;
     const io = new IntersectionObserver(
       (entries) => {
@@ -169,7 +150,7 @@ function Wordmark() {
           if (!entry.isIntersecting || played) return;
           played = true;
 
-          const width = fill.clientWidth || 1;
+          const width = layers[0].el.clientWidth || 1;
           const start = performance.now();
           const duration = 1900;
           wake();
@@ -178,10 +159,13 @@ function Wordmark() {
             const t = Math.min((now - start) / duration, 1);
             const eased =
               t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-            tgtX = -WAVE_RADIUS + (width + WAVE_RADIUS * 2) * eased;
-            tgtR = WAVE_RADIUS;
+            const x = -WAVE_RADIUS + (width + WAVE_RADIUS * 2) * eased;
+            for (const s of layers) {
+              s.tx = x;
+              s.tr = WAVE_RADIUS * (s.r / MAIN_RADIUS);
+            }
             if (t >= 1) {
-              tgtR = 0; // drains away after the pass
+              for (const s of layers) s.tr = 0; // drains away after the pass
               return;
             }
             window.requestAnimationFrame(wave);
@@ -201,19 +185,27 @@ function Wordmark() {
 
   return (
     <div ref={wrapRef} data-cursor="link" className="relative">
+      {/* Both visual layers are decorative; give screen readers the name. */}
+      <p className="sr-only">Arpit Kanani</p>
       {/* Outlined original — the one in normal flow */}
       <p aria-hidden="true" className={`wordmark-outline ${SHARED_TEXT_CLASSES}`}>
-        <WordmarkLetters />
+        ARPIT KANANI
       </p>
-      {/* Filled twin — box matched to the outline layer (top-left anchored,
-          natural height), revealed only through the cursor-following mask */}
-      <p
-        ref={fillRef}
-        aria-hidden="true"
-        className={`wordmark-fill absolute left-0 top-0 w-full text-paper ${SHARED_TEXT_CLASSES}`}
-      >
-        <WordmarkLetters />
-      </p>
+      {/* Filled twins — boxes matched to the outline layer (top-left
+          anchored, natural height), revealed only through their own
+          cursor-chasing mask. Slowest echo first, sharp lens last. */}
+      {FILL_LAYERS.map((layer, i) => (
+        <p
+          key={layer.r}
+          ref={(el) => {
+            fillRefs.current[i] = el;
+          }}
+          aria-hidden="true"
+          className={`wordmark-fill absolute left-0 top-0 w-full text-paper ${layer.className} ${SHARED_TEXT_CLASSES}`}
+        >
+          ARPIT KANANI
+        </p>
+      ))}
     </div>
   );
 }
